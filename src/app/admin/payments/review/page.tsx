@@ -45,7 +45,7 @@ async function Queue() {
         return (
           <li
             key={p.id}
-            className="flex flex-col gap-4 rounded-lg border border-zinc-200 bg-white p-4 sm:flex-row dark:border-zinc-800 dark:bg-zinc-900"
+            className="flex flex-col gap-4 rounded-card border border-zinc-200 bg-white p-4 sm:flex-row dark:border-zinc-800 dark:bg-zinc-900"
           >
             {proof ? (
               <a href={proof} target="_blank" rel="noreferrer" className="shrink-0">
@@ -57,7 +57,7 @@ async function Queue() {
                 />
               </a>
             ) : (
-              <span className="flex h-20 w-32 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-xs text-zinc-400 dark:bg-zinc-800">
+              <span className="flex h-20 w-32 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-xs text-zinc-500 dark:bg-zinc-800">
                 No screenshot
               </span>
             )}

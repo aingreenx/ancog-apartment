@@ -5,6 +5,8 @@ import { rateForReading } from "@/lib/billing/electricity";
 import { formatDate, formatPeso, todayInManila } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 import { AddRateForm } from "./add-rate-form";
+import { Table } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = { title: "Electricity rates" };
 
@@ -37,7 +39,7 @@ async function Rates() {
     <>
       <section
         aria-live="polite"
-        className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
+        className="rounded-card border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
       >
         {current ? (
           <p>
@@ -52,7 +54,7 @@ async function Rates() {
         )}
       </section>
 
-      <section className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+      <section className="rounded-card border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
         <h2 className="mb-3 font-semibold">Add a rate</h2>
         <AddRateForm today={today} />
         <p className="mt-3 text-xs text-zinc-500">
@@ -66,38 +68,36 @@ async function Rates() {
         {rates.length === 0 ? (
           <p className="text-sm text-zinc-500">No rates yet.</p>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
-            <table className="w-full text-sm">
-              <thead className="bg-zinc-50 text-left text-zinc-500 dark:bg-zinc-900">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Date entered</th>
-                  <th className="px-3 py-2 text-right font-medium">₱/kWh</th>
-                  <th className="px-3 py-2 font-medium">Note</th>
+          <Table label="Electricity rates">
+            <thead className="bg-zinc-50 text-left text-zinc-600 dark:bg-zinc-950 dark:text-zinc-400">
+              <tr>
+                <th className="px-3 py-2 font-medium">Date entered</th>
+                <th className="px-3 py-2 text-right font-medium">₱/kWh</th>
+                <th className="px-3 py-2 font-medium">Note</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              {rates.map((r) => (
+                <tr
+                  key={r.id}
+                  className={r.id === current?.id ? "bg-emerald-50 dark:bg-emerald-950" : ""}
+                >
+                  <td className="px-3 py-2 whitespace-nowrap">
+                    {formatDate(r.effective_date)}
+                    {r.id === current?.id && (
+                      <Badge tone="success" className="ml-2">
+                        in use
+                      </Badge>
+                    )}
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums">
+                    {formatPeso(r.rate_centavos_per_kwh)}
+                  </td>
+                  <td className="px-3 py-2 text-zinc-600 dark:text-zinc-400">{r.source_note}</td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                {rates.map((r) => (
-                  <tr
-                    key={r.id}
-                    className={r.id === current?.id ? "bg-emerald-50 dark:bg-emerald-950" : ""}
-                  >
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      {formatDate(r.effective_date)}
-                      {r.id === current?.id && (
-                        <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">
-                          in use
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums">
-                      {formatPeso(r.rate_centavos_per_kwh)}
-                    </td>
-                    <td className="px-3 py-2 text-zinc-600 dark:text-zinc-400">{r.source_note}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </Table>
         )}
       </section>
     </>

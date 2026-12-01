@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { buttonClass, inputClass, secondaryButtonClass } from "@/components/form";
 import { confirmPayment, rejectPayment, type ReviewState } from "./actions";
+import { buttonStyles } from "@/components/ui/button";
 
 export function ReviewForms({
   paymentId,
@@ -69,7 +70,7 @@ export function ReviewForms({
           <button
             type="submit"
             disabled={rejecting}
-            className="rounded-md bg-red-700 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+            className={buttonStyles({ variant: "danger", size: "sm" })}
           >
             {rejecting ? "Rejecting…" : "Reject payment"}
           </button>
@@ -78,7 +79,7 @@ export function ReviewForms({
           </button>
         </form>
       )}
-      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p className="text-sm text-red-700 dark:text-red-400">{error}</p>}
     </div>
   );
 }

@@ -79,7 +79,7 @@ export async function NotificationsList() {
           No notifications yet.
         </p>
       ) : (
-        <ul className="divide-y divide-zinc-100 overflow-hidden rounded-lg border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+        <ul className="divide-y divide-zinc-100 overflow-hidden rounded-card border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
           {items.map((n) => (
             <li key={n.id}>
               <form action={openNotification}>

@@ -69,7 +69,7 @@ export function PushToggle({ publicKey }: { publicKey: string | null }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="flex flex-col gap-2 rounded-card border border-zinc-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900">
       <p className="font-medium">Phone notifications</p>
       {state === "loading" && <p className="text-zinc-500">Checking…</p>}
       {state === "unsupported" && (

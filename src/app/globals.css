@@ -1,26 +1,112 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens (#30). Palette: paper #F9F9F6, ink #1E2923, green #14452F,
+ * terracotta #C05746. Fonts: Montserrat for headings, Inter for text.
+ *
+ * The app's existing `zinc-*`, `emerald-*` and `red-*` classes are redefined below as
+ * scales built from the palette, so every screen follows it:
+ *   zinc    = neutrals tinted toward the ink green (50 is the paper, 900 the ink)
+ *   emerald = the brand green (700 is #14452F): primary buttons, success, "paid"
+ *   red     = terracotta (600 is #C05746): overdue, errors, danger
+ * Contrast (WCAG AA) was checked for every text/background pair the app uses. #C05746
+ * itself is 4.47:1 on white, so small text uses red-700 (6.5:1).
+ */
+@theme {
+  --color-zinc-50: #f9f9f6;
+  --color-zinc-100: #f1f2ee;
+  --color-zinc-200: #e3e6e0;
+  --color-zinc-300: #cbd0c8;
+  --color-zinc-400: #9aa398;
+  --color-zinc-500: #677168;
+  --color-zinc-600: #4f5951;
+  --color-zinc-700: #39433d;
+  --color-zinc-800: #28312c;
+  --color-zinc-900: #1e2923;
+  --color-zinc-950: #131a16;
+
+  --color-emerald-50: #eef6f1;
+  --color-emerald-100: #d5eadd;
+  --color-emerald-200: #aed5be;
+  --color-emerald-300: #7db899;
+  --color-emerald-400: #5ba882;
+  --color-emerald-500: #2c7753;
+  --color-emerald-600: #1d5e41;
+  --color-emerald-700: #14452f;
+  --color-emerald-800: #0f3624;
+  --color-emerald-900: #0b281b;
+  --color-emerald-950: #06170f;
+
+  --color-red-50: #fbf1ee;
+  --color-red-100: #f6ded8;
+  --color-red-200: #edbdb2;
+  --color-red-300: #e6aea2;
+  --color-red-400: #de8e7e;
+  --color-red-500: #cf6a58;
+  --color-red-600: #c05746;
+  --color-red-700: #9e4130;
+  --color-red-800: #7f3426;
+  --color-red-900: #5e271d;
+  --color-red-950: #3a160f;
+
+  /* Names for new code: bg-paper, text-ink, bg-brand, text-accent… */
+  --color-paper: var(--color-zinc-50);
+  --color-ink: var(--color-zinc-900);
+  --color-brand: var(--color-emerald-700);
+  --color-brand-hover: var(--color-emerald-800);
+  --color-accent: var(--color-red-600);
+
+  /* Radius: controls (buttons, inputs) and cards. */
+  --radius-control: 0.625rem;
+  --radius-card: 0.875rem;
+
+  /* Smallest comfortable tap target (44 px): min-h-tap, size-tap. */
+  --spacing-tap: 2.75rem;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-montserrat), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: light dark;
+    --background: var(--color-paper);
+    --foreground: var(--color-ink);
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: var(--color-zinc-950);
+      --foreground: var(--color-zinc-100);
+    }
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  /* Visible keyboard focus everywhere, in the brand green. */
+  :focus-visible {
+    outline: 2px solid var(--color-emerald-500);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }

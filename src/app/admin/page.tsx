@@ -6,14 +6,16 @@ import { requireUser } from "@/lib/auth/dal";
 import { getDashboard } from "@/lib/admin/dashboard";
 import { formatDate, formatPeso } from "@/lib/money";
 import { RoomGrid } from "./_components/room-grid";
+import { buttonStyles } from "@/components/ui/button";
+import { cardStyles } from "@/components/ui/card";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <div className={`${cardStyles} p-4`}>
       <p className="text-xs font-medium tracking-wide text-zinc-500 uppercase">{label}</p>
-      <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-1 font-display text-xl font-semibold tabular-nums">{value}</p>
       {sub && <p className="text-sm text-zinc-500 tabular-nums">{sub}</p>}
     </div>
   );
@@ -29,7 +31,7 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <section className={`${cardStyles} p-4`}>
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="font-semibold">{title}</h2>
         {action}
@@ -83,7 +85,7 @@ async function Dashboard() {
                   </span>
                   <Link
                     href={`/admin/readings?room=${r.room}`}
-                    className="font-medium underline underline-offset-4"
+                    className="-my-2 inline-flex min-h-tap items-center font-medium underline underline-offset-4"
                   >
                     Record
                   </Link>
@@ -99,7 +101,7 @@ async function Dashboard() {
             data.paymentsToReview.length > 0 && (
               <Link
                 href="/admin/payments/review"
-                className="text-sm font-medium underline underline-offset-4"
+                className="-my-2 inline-flex min-h-tap items-center text-sm font-medium underline underline-offset-4"
               >
                 Review
               </Link>
@@ -154,20 +156,17 @@ export default function AdminPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/admin/payments"
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            className={buttonStyles({ variant: "secondary", size: "sm" })}
           >
             Record payment
           </Link>
           <Link
             href="/admin/readings"
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            className={buttonStyles({ variant: "secondary", size: "sm" })}
           >
             Record reading
           </Link>
-          <Link
-            href="/admin/move-in"
-            className="rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
-          >
+          <Link href="/admin/move-in" className={buttonStyles({ size: "sm" })}>
             Move in
           </Link>
         </div>

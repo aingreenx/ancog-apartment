@@ -237,7 +237,7 @@ export function ReadingForm({
 
       <div
         aria-live="polite"
-        className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+        className="rounded-card border border-zinc-200 p-4 dark:border-zinc-800"
       >
         <p className="text-xs font-medium tracking-wide text-zinc-500 uppercase">Bill preview</p>
         {!p ? (

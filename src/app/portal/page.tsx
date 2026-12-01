@@ -37,10 +37,10 @@ async function Home() {
       </div>
 
       <section
-        className={`rounded-xl p-5 ${
+        className={`rounded-card p-5 ${
           balance.overdue > 0
             ? "bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100"
-            : "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+            : "bg-brand text-white dark:bg-emerald-900 dark:text-emerald-50"
         }`}
       >
         <p className="text-sm opacity-80">Total to pay</p>
@@ -71,7 +71,7 @@ async function Home() {
       </section>
 
       {next && (
-        <section className="flex items-center justify-between rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="flex items-center justify-between rounded-card border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
           <div>
             <p className="text-sm text-zinc-500">Next rent</p>
             <p className="font-medium">{formatDate(next)}</p>
@@ -85,7 +85,10 @@ async function Home() {
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Unpaid bills ({unpaid.length})</h2>
-          <Link href="/portal/bills" className="text-sm underline underline-offset-4">
+          <Link
+            href="/portal/bills"
+            className="-my-2 inline-flex min-h-tap items-center px-1 text-sm underline underline-offset-4"
+          >
             All bills
           </Link>
         </div>

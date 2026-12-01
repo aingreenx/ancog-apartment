@@ -1,13 +1,13 @@
-// Small shared form pieces for the admin screens.
+// Small shared form pieces. The styles come from the design components in ./ui (#30).
 
-export const inputClass =
-  "w-full rounded-md border border-zinc-300 px-3 py-2 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900 aria-[invalid=true]:border-red-500";
+import { buttonStyles } from "./ui/button";
+import { inputStyles } from "./ui/input";
 
-export const buttonClass =
-  "rounded-md bg-zinc-900 px-4 py-2 font-medium text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900";
+export const inputClass = inputStyles;
 
-export const secondaryButtonClass =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800";
+export const buttonClass = buttonStyles({ variant: "primary" });
+
+export const secondaryButtonClass = buttonStyles({ variant: "secondary", size: "sm" });
 
 export function Field({
   label,
@@ -31,7 +31,7 @@ export function Field({
       </label>
       {children}
       {error ? (
-        <p id={`${htmlFor}-error`} className="text-sm text-red-600 dark:text-red-400">
+        <p id={`${htmlFor}-error`} className="text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
       ) : (

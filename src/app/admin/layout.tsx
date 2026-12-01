@@ -12,7 +12,12 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
     <div className="flex flex-1 flex-col">
       <header className="sticky top-0 z-10 border-b print:hidden border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-          <Link href="/admin" className="font-semibold tracking-tight">
+          <Link
+            href="/admin"
+            className="flex min-h-tap items-center gap-2 font-display font-semibold tracking-tight text-brand dark:text-emerald-300"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- tiny static icon */}
+            <img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-md" />
             Ancog Apartment
           </Link>
           <nav aria-label="Main" className="hidden flex-1 md:block">

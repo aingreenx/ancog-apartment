@@ -176,7 +176,7 @@ export function PaymentForm({
       )}
 
       {stay && (
-        <fieldset className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <fieldset className="flex flex-col gap-3 rounded-card border border-zinc-200 p-4 dark:border-zinc-800">
           <legend className="px-1 font-semibold">What is it for?</legend>
           <div className="flex flex-wrap gap-4 text-sm">
             <label className="flex items-center gap-2">
@@ -189,7 +189,7 @@ export function PaymentForm({
             </label>
           </div>
           {fieldError("pick") && (
-            <p className="text-sm text-red-600 dark:text-red-400">{fieldError("pick")}</p>
+            <p className="text-sm text-red-700 dark:text-red-400">{fieldError("pick")}</p>
           )}
 
           {stay.charges.length === 0 ? (
@@ -223,7 +223,7 @@ export function PaymentForm({
                       <span className="block text-xs text-zinc-500">
                         Due {formatDate(c.dueDate)}
                         {c.status === "overdue" && (
-                          <span className="text-red-600 dark:text-red-400"> · overdue</span>
+                          <span className="text-red-700 dark:text-red-400"> · overdue</span>
                         )}
                       </span>
                     </span>

@@ -9,15 +9,16 @@ import { formatDate, formatPeso, todayInManila } from "@/lib/money";
 import { PaymentsList } from "../../payments/payments-list";
 import { removeOccupant } from "./actions";
 import { ChargeForm, OccupantForm, ProfileForm, ResetPasswordForm } from "./tenant-forms";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
 
 export const metadata: Metadata = { title: "Tenant" };
 
-const STATUS_BADGE: Record<string, string> = {
-  paid: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
-  partial: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  unpaid: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
-  overdue: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
-  void: "bg-zinc-100 text-zinc-500 line-through dark:bg-zinc-800",
+const STATUS_TONE: Record<string, BadgeTone> = {
+  paid: "success",
+  partial: "warning",
+  unpaid: "neutral",
+  overdue: "danger",
+  void: "neutral",
 };
 const KIND: Record<string, string> = {
   regular: "Reading",
@@ -37,7 +38,7 @@ function Card({
   actions?: React.ReactNode;
 }) {
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <section className="rounded-card border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{title}</h2>
         {actions}
@@ -123,7 +124,7 @@ async function Tenant({ params }: { params: Promise<{ tenancyId: string }> }) {
         ].map(([label, value, sub]) => (
           <div
             key={label}
-            className="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
+            className="rounded-card border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
           >
             <p className="text-xs font-medium tracking-wide text-zinc-500 uppercase">{label}</p>
             <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
@@ -167,12 +168,13 @@ async function Tenant({ params }: { params: Promise<{ tenancyId: string }> }) {
                       {formatPeso(c.owed_centavos!)}
                     </td>
                     <td className="py-2 whitespace-nowrap">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[c.status!] ?? ""}`}
+                      <Badge
+                        tone={STATUS_TONE[c.status!] ?? "neutral"}
+                        className={c.status === "void" ? "line-through" : ""}
                       >
                         {c.status}
                         {c.status === "overdue" && ` · ${c.days_overdue}d`}
-                      </span>
+                      </Badge>
                     </td>
                   </tr>
                 ))}
