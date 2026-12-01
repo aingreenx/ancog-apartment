@@ -39,15 +39,36 @@ function QuickActions() {
   );
 }
 
-/** One labelled bar: collected out of expected, with the numbers spelled out. */
-function Progress({ label, done, total }: { label: string; done: number; total: number }) {
-  const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+/**
+ * One labelled bar: collected out of billed this month, with the numbers spelled out.
+ * Early in the month there may be no bills yet; then it says so and what comes next.
+ */
+function Progress({
+  label,
+  done,
+  total,
+  empty,
+}: {
+  label: string;
+  done: number;
+  total: number;
+  empty: string;
+}) {
+  if (total === 0) {
+    return (
+      <div className="flex flex-col gap-0.5 text-sm">
+        <span className="font-semibold">{label}</span>
+        <span className="text-zinc-600 dark:text-zinc-400">{empty}</span>
+      </div>
+    );
+  }
+  const pct = Math.min(100, Math.round((done / total) * 100));
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2 text-sm">
         <span className="font-semibold">{label}</span>
         <span className="text-zinc-600 tabular-nums dark:text-zinc-400">
-          {total > 0 ? `${formatPeso(done)} of ${formatPeso(total)}` : "Nothing billed yet"}
+          {formatPeso(done)} of {formatPeso(total)} collected
         </span>
       </div>
       <div
@@ -66,6 +87,11 @@ function Progress({ label, done, total }: { label: string; done: number; total: 
     </div>
   );
 }
+
+const shortDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", timeZone: "UTC" }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
 
 function ThisMonth({ data, month }: { data: DashboardData; month: string }) {
   const vacant = data.rooms.length - data.occupied;
@@ -99,11 +125,21 @@ function ThisMonth({ data, month }: { data: DashboardData; month: string }) {
           label={`Rent, ${month}`}
           done={data.totals.rentCollected}
           total={data.totals.rentExpected}
+          empty={
+            data.nextRentBill
+              ? `No ${month} rent bills yet. Next rent bill: ${
+                  data.nextRentBill.date === data.today
+                    ? "today"
+                    : shortDate(data.nextRentBill.date)
+                } (Room ${data.nextRentBill.room}).`
+              : `No ${month} rent bills yet.`
+          }
         />
         <Progress
           label={`Electricity, ${month}`}
           done={data.totals.electricityCollected}
           total={data.totals.electricityBilled}
+          empty={`No ${month} electricity bills yet. They're made when you record a meter reading.`}
         />
       </div>
     </section>

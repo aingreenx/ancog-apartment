@@ -72,6 +72,19 @@ export function ReadingForm({
 
   const stay = stays.find((s) => s.tenancyId === tenancyId);
   const p = preview(stay, kwh, date, rates);
+  // Why the bill can't be shown or saved yet, in plain words (null when it can).
+  const missing = !stay
+    ? "Pick the room first."
+    : kwh.trim() === ""
+      ? meterChange
+        ? `Type the old meter's final reading (${stay.lastKwh.toLocaleString()} kWh or more) to see the bill.`
+        : `Type the new reading from ${stay.tenantName.split(" ")[0]}'s meter (${stay.lastKwh.toLocaleString()} kWh or more) to see the bill.`
+      : !WHOLE.test(kwh.trim())
+        ? "Use whole numbers only: the black digits, no decimals or letters."
+        : !date
+          ? "Pick the reading date."
+          : null;
+  const blocked = missing ?? (p && "error" in p ? p.error : null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -238,7 +251,7 @@ export function ReadingForm({
       <div aria-live="polite" className="rounded-card ink-soft p-4">
         <p className="text-xs font-medium tracking-wide text-zinc-500 uppercase">Bill preview</p>
         {!p ? (
-          <p className="mt-1 text-sm text-zinc-500">Pick a room and enter the reading.</p>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{missing}</p>
         ) : "error" in p ? (
           <p className="mt-1 text-sm text-red-700 dark:text-red-400">{p.error}</p>
         ) : (
@@ -254,13 +267,23 @@ export function ReadingForm({
         )}
       </div>
 
-      <button
-        type="submit"
-        disabled={pending || !p || "error" in p}
-        className={`${buttonClass} self-start`}
-      >
-        {pending ? "Saving…" : "Save reading and bill"}
-      </button>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+        <button
+          type="submit"
+          disabled={pending || !p || "error" in p}
+          aria-describedby={blocked ? "save-blocked" : undefined}
+          className={`${buttonClass} self-start`}
+        >
+          {pending ? "Saving…" : "Save reading and bill"}
+        </button>
+        {blocked && (
+          <p id="save-blocked" className="text-sm text-zinc-600 dark:text-zinc-400">
+            {missing
+              ? "Can't save yet: " + missing.charAt(0).toLowerCase() + missing.slice(1)
+              : blocked}
+          </p>
+        )}
+      </div>
     </form>
   );
 }
