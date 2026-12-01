@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { connection } from "next/server";
 import type { Database } from "@/lib/database.types";
 import { DEFAULT_ADDRESS } from "@/lib/receipts/receipt-data";
-import { formatMobile } from "@/lib/settings/format";
+import { formatMobile, mapEmbedUrl } from "@/lib/settings/format";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 
 export interface PublicRoom {
@@ -19,7 +19,8 @@ export interface PublicContact {
   facebook: string | null;
   /** Exact map link from Settings, or a search for the address. */
   mapsUrl: string;
-  viewingHours: string | null;
+  /** Map shown on the page: the saved pin, or a search for the address. */
+  mapEmbed: string;
 }
 
 // The public page runs as nobody (anon key, no cookies): it can only call the two
@@ -50,7 +51,11 @@ export async function getPublicContact(): Promise<PublicContact> {
     mapsUrl:
       row?.maps_url ||
       `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(row?.address || DEFAULT_ADDRESS)}`,
-    viewingHours: row?.viewing_hours ?? null,
+    mapEmbed: mapEmbedUrl(
+      row?.map_lat != null && row?.map_lng != null
+        ? { lat: row.map_lat, lng: row.map_lng }
+        : row?.address || DEFAULT_ADDRESS,
+    ),
   };
 }
 

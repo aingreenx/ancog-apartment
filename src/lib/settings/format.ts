@@ -54,3 +54,26 @@ export function isSettingsImagePath(kind: "gcash-qr" | "signature", path: string
   const ext = kind === "signature" ? "png" : "(png|jpg|jpeg|webp)";
   return new RegExp(`^${kind}/[0-9a-f-]{36}\.${ext}$`).test(path);
 }
+
+/**
+ * The pin's coordinates from a full Google Maps address, e.g. ".../place/...!3d7.3179!4d125.6942..."
+ * (the exact pin) or ".../@7.3179,125.6927,17z" (the map centre). Null if neither is there.
+ */
+export function parseMapCoords(url: string): { lat: number; lng: number } | null {
+  const pin = url.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+  const centre = url.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+  const m = pin ?? centre;
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lng = Number(m[2]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+    return null;
+  }
+  return { lat, lng };
+}
+
+/** Google Maps page that can be shown inside the page (no API key needed). */
+export function mapEmbedUrl(place: { lat: number; lng: number } | string): string {
+  const q = typeof place === "string" ? encodeURIComponent(place) : `${place.lat},${place.lng}`;
+  return `https://maps.google.com/maps?q=${q}&z=17&output=embed`;
+}

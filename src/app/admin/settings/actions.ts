@@ -10,6 +10,7 @@ import {
   normalizeMobile,
   normalizeSerial,
   optionalText,
+  parseMapCoords,
 } from "@/lib/settings/format";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -190,6 +191,19 @@ export async function changeMyPassword(
   return done("Password changed.");
 }
 
+/** Pin from a Google Maps link (already checked to be a Google Maps address). */
+async function mapPin(url: string) {
+  const direct = parseMapCoords(url);
+  if (direct) return direct;
+  try {
+    const res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(5000) });
+    const location = res.headers.get("location");
+    return location ? parseMapCoords(location) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function savePublicContact(
   _prev: SettingsResult,
   form: FormData,
@@ -218,8 +232,9 @@ export async function savePublicContact(
   ) {
     return fail("Paste the Google Maps share link, e.g. https://maps.app.goo.gl/…", "mapsUrl");
   }
-  const hours = optionalText(form.get("viewingHours"));
-  if (hours && hours.length > 60) return fail("Use at most 60 characters.", "viewingHours");
+  // The map on the public page needs the pin itself. A full Google Maps address has it;
+  // a short share link (maps.app.goo.gl) redirects to one, so follow it once.
+  const pin = maps ? await mapPin(maps) : null;
 
   const supabase = await createClient();
   const { error } = await supabase
@@ -228,10 +243,15 @@ export async function savePublicContact(
       contact_phone: phone,
       facebook_url: facebook,
       maps_url: maps,
-      viewing_hours: hours,
+      map_lat: pin?.lat ?? null,
+      map_lng: pin?.lng ?? null,
     })
     .eq("id", true);
   if (error) return fail("Couldn't save. Please try again.");
   refresh();
-  return done("Saved. The public page shows it within a few minutes.");
+  return done(
+    maps && !pin
+      ? "Saved. The map couldn't find the exact pin in that link, so it shows the address instead."
+      : "Saved. The public page shows it right away.",
+  );
 }

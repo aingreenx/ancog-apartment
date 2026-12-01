@@ -6,6 +6,8 @@ import {
   normalizeMobile,
   normalizeSerial,
   optionalText,
+  mapEmbedUrl,
+  parseMapCoords,
 } from "./format";
 
 describe("normalizeMobile", () => {
@@ -59,5 +61,36 @@ describe("isSettingsImagePath", () => {
     expect(isSettingsImagePath("gcash-qr", `signature/${id}.png`)).toBe(false);
     expect(isSettingsImagePath("gcash-qr", `gcash-qr/../${id}.png`)).toBe(false);
     expect(isSettingsImagePath("gcash-qr", `gcash-qr/x.png`)).toBe(false);
+  });
+});
+
+describe("parseMapCoords", () => {
+  it("prefers the exact pin over the map centre", () => {
+    expect(
+      parseMapCoords(
+        "https://www.google.com/maps/place/Panabo+Apartment/@7.3179578,125.6927558,17.67z/data=!4m7!3m6!1s0x0:0x0!8m2!3d7.3179261!4d125.6942647!16s",
+      ),
+    ).toEqual({ lat: 7.3179261, lng: 125.6942647 });
+  });
+  it("falls back to the map centre", () => {
+    expect(parseMapCoords("https://www.google.com/maps/@7.31,125.69,15z")).toEqual({
+      lat: 7.31,
+      lng: 125.69,
+    });
+  });
+  it("rejects anything else", () => {
+    expect(parseMapCoords("https://maps.app.goo.gl/abc")).toBeNull();
+    expect(parseMapCoords("https://www.google.com/maps/@99,10,15z")).toBeNull();
+  });
+});
+
+describe("mapEmbedUrl", () => {
+  it("uses the pin, or searches for the address", () => {
+    expect(mapEmbedUrl({ lat: 7.3179261, lng: 125.6942647 })).toBe(
+      "https://maps.google.com/maps?q=7.3179261,125.6942647&z=17&output=embed",
+    );
+    expect(mapEmbedUrl("Prk. 6, Salvacion")).toBe(
+      "https://maps.google.com/maps?q=Prk.%206%2C%20Salvacion&z=17&output=embed",
+    );
   });
 });

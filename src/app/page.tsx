@@ -187,28 +187,40 @@ function ContactButtons({ contact, layout }: { contact: PublicContact; layout: "
 async function Visit() {
   const contact = await getPublicContact();
   return (
-    <div className="flex flex-col gap-8">
-      <p className="max-w-4xl text-4xl leading-tight font-extrabold tracking-tight text-balance sm:text-6xl">
-        <span className="relative isolate">
-          <Swatch tone="sage" />
-          {contact.address}
-        </span>
-      </p>
-      {contact.phoneDisplay ? (
-        <p className="text-xl text-zinc-800 dark:text-zinc-200">
-          Call or text{" "}
-          <a href={`tel:${contact.phone}`} className="font-extrabold underline">
-            {contact.phoneDisplay}
-          </a>{" "}
-          to ask about a room or to visit.
+    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="flex flex-col gap-8">
+        <p className="text-4xl leading-tight font-extrabold tracking-tight text-balance sm:text-5xl">
+          <span className="relative isolate">
+            <Swatch tone="sage" />
+            {contact.address}
+          </span>
         </p>
-      ) : (
-        <p className="text-xl text-zinc-800 dark:text-zinc-200">
-          Drop by and ask for the owner to see a free room.
-        </p>
-      )}
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <ContactButtons contact={contact} layout="row" />
+        {contact.phoneDisplay ? (
+          <p className="text-xl text-zinc-800 dark:text-zinc-200">
+            Call or text{" "}
+            <a href={`tel:${contact.phone}`} className="font-extrabold underline">
+              {contact.phoneDisplay}
+            </a>{" "}
+            to ask about a room or to visit.
+          </p>
+        ) : (
+          <p className="text-xl text-zinc-800 dark:text-zinc-200">
+            Drop by and ask for the owner to see a free room.
+          </p>
+        )}
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <ContactButtons contact={contact} layout="row" />
+        </div>
+      </div>
+      {/* Google's own map, so visitors can see exactly where the building is. */}
+      <div className="ink overflow-hidden rounded-card bg-zinc-100 dark:bg-zinc-900">
+        <iframe
+          title={`Map: Ancog Apartment, ${contact.address}`}
+          src={contact.mapEmbed}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="block aspect-[4/3] w-full border-0 lg:aspect-[5/4]"
+        />
       </div>
     </div>
   );
@@ -304,7 +316,7 @@ async function SiteFooter() {
       </div>
 
       <div
-        className={`${container} grid gap-x-8 gap-y-8 pt-16 pb-10 sm:grid-cols-2 sm:pt-20 lg:grid-cols-4`}
+        className={`${container} grid gap-x-8 gap-y-8 pt-16 pb-10 sm:grid-cols-2 sm:pt-20 lg:grid-cols-3`}
       >
         <div className="flex flex-col gap-1.5">
           <h2 className={heading}>Find us</h2>
@@ -332,13 +344,6 @@ async function SiteFooter() {
             </a>
           )}
         </div>
-
-        {contact.viewingHours && (
-          <div className="flex flex-col gap-1.5">
-            <h2 className={heading}>Viewing hours</h2>
-            <p className="text-lg font-bold">{contact.viewingHours}</p>
-          </div>
-        )}
 
         {free !== null && cheapest !== null && (
           <div className="flex flex-col gap-1.5">

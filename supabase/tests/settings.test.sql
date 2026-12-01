@@ -51,8 +51,8 @@ select lives_ok($$ update public.app_settings set contact_phone = '09171234567',
 select throws_ok($$ update public.app_settings set contact_phone = '12345' $$, '23514', null, 'a wrong contact number is refused');
 select throws_ok($$ update public.app_settings set facebook_url = 'https://evil.example/x' $$, '23514', null,
   'only a Facebook link is accepted');
-select lives_ok($$ update public.app_settings set maps_url = 'https://maps.app.goo.gl/abc123', viewing_hours = 'Daily, 9 AM to 6 PM' $$,
-  'admins can set the map link and viewing hours');
+select lives_ok($$ update public.app_settings set maps_url = 'https://maps.app.goo.gl/abc123', map_lat = 7.3179261, map_lng = 125.6942647 $$,
+  'admins can set the map link and pin');
 select throws_ok($$ update public.app_settings set maps_url = 'https://evil.example/maps' $$, '23514', null,
   'only a Google Maps link is accepted');
 select lives_ok($$ update public.rooms set meter_serial = 'AB123' where number = 1 $$, 'admins can set a meter serial');

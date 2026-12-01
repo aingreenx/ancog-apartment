@@ -354,12 +354,10 @@ export function PublicContactForm({
   phone,
   facebook,
   mapsUrl,
-  viewingHours,
 }: {
   phone: string | null;
   facebook: string | null;
   mapsUrl: string | null;
-  viewingHours: string | null;
 }) {
   const [state, onSubmit, pending] = useSettingsForm(savePublicContact);
   return (
@@ -398,7 +396,7 @@ export function PublicContactForm({
           label="Google Maps link (optional)"
           htmlFor="mapsUrl"
           error={fieldError(state, "mapsUrl")}
-          hint="In Google Maps: Share → Copy link. Used for Get directions."
+          hint="In Google Maps: find the apartment, tap Share, then Copy link. Shows the map and Get directions."
         >
           <input
             id="mapsUrl"
@@ -406,21 +404,6 @@ export function PublicContactForm({
             type="url"
             defaultValue={mapsUrl ?? ""}
             placeholder="https://maps.app.goo.gl/…"
-            className={inputClass}
-          />
-        </Field>
-        <Field
-          label="Viewing hours (optional)"
-          htmlFor="viewingHours"
-          error={fieldError(state, "viewingHours")}
-          hint="When people can come to see a room. Leave empty to hide."
-        >
-          <input
-            id="viewingHours"
-            name="viewingHours"
-            defaultValue={viewingHours ?? ""}
-            maxLength={60}
-            placeholder="e.g. Daily, 9 AM to 6 PM"
             className={inputClass}
           />
         </Field>
