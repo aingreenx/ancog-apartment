@@ -189,3 +189,31 @@ export async function changeMyPassword(
   if (error) return fail("Couldn't change the password. Please try again.");
   return done("Password changed.");
 }
+
+export async function savePublicContact(
+  _prev: SettingsResult,
+  form: FormData,
+): Promise<SettingsResult> {
+  await requireUser("admin");
+  const rawPhone = optionalText(form.get("contactPhone"));
+  const phone = rawPhone ? normalizeMobile(rawPhone) : null;
+  if (rawPhone && !phone) {
+    return fail("Enter an 11-digit mobile number, e.g. 0917 123 4567.", "contactPhone");
+  }
+  const facebook = optionalText(form.get("facebookUrl"));
+  if (
+    facebook &&
+    (!/^https:\/\/(www\.|m\.)?(facebook|fb)\.com\/\S+$/.test(facebook) || facebook.length > 200)
+  ) {
+    return fail("Paste the page link, e.g. https://www.facebook.com/yourpage", "facebookUrl");
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("app_settings")
+    .update({ contact_phone: phone, facebook_url: facebook })
+    .eq("id", true);
+  if (error) return fail("Couldn't save. Please try again.");
+  refresh();
+  return done("Saved. The public page shows it within a few minutes.");
+}

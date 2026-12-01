@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 truncate public.profiles, public.rooms, public.tenants, public.audit_log cascade;
-select plan(12);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-0000-0000-000000000001', 'admin@test.local'),
@@ -46,9 +46,21 @@ select throws_ok($$ update public.app_settings set gcash_number = '0917 123 4567
 select throws_ok($$ update public.app_settings set gcash_number = '12345' $$, '23514', null,
   'a wrong GCash number is refused');
 select is((select count(*)::int from storage.objects where bucket_id = 'settings'), 1, 'admins can see settings images');
+select lives_ok($$ update public.app_settings set contact_phone = '09171234567', facebook_url = 'https://www.facebook.com/ancog.apartment' $$,
+  'admins can set the public contact details');
+select throws_ok($$ update public.app_settings set contact_phone = '12345' $$, '23514', null, 'a wrong contact number is refused');
+select throws_ok($$ update public.app_settings set facebook_url = 'https://evil.example/x' $$, '23514', null,
+  'only a Facebook link is accepted');
 select lives_ok($$ update public.rooms set meter_serial = 'AB123' where number = 1 $$, 'admins can set a meter serial');
 select throws_ok($$ update public.rooms set meter_serial = 'AB123' where number = 2 $$, '23505', null,
   'one serial belongs to one room');
+reset role;
+
+-- Public page: anyone can see rooms, rents, vacancy and the contact details, nothing else.
+set local role anon;
+select is((select count(*)::int from public.public_rooms()), 2, 'anyone can list the rooms');
+select is((select count(*)::int from public.public_rooms() where vacant), 2, 'and see which are free');
+select is((select phone from public.public_contact()), '09171234567', 'and see the public contact number');
 reset role;
 
 select * from finish();

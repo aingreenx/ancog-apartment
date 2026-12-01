@@ -7,7 +7,9 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Ancog Apartment",
     short_name: "Ancog",
     description: "Rent, electricity and payments for Ancog Apartment",
-    start_url: "/",
+    // The installed app opens at sign-in (which goes straight home when signed in),
+    // not the public page.
+    start_url: "/login",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
