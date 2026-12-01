@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Nunito } from "next/font/google";
+import { DemoBanner } from "@/components/demo-banner";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
+import { demoRobotsMeta } from "@/lib/demo";
 import "./globals.css";
 
 // Design: Nunito, a rounded sans, for a warm and friendly feel. Usernames and other
@@ -15,6 +17,8 @@ export const metadata: Metadata = {
   // iPhone Home Screen app (#27).
   appleWebApp: { capable: true, title: "Ancog", statusBarStyle: "default" },
   formatDetection: { telephone: false },
+  // Public demo: keep search engines out (with /robots.txt).
+  robots: demoRobotsMeta(),
 };
 
 export const viewport: Viewport = {
@@ -26,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${nunito.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <DemoBanner />
         {children}
         <ServiceWorkerRegistration />
       </body>
