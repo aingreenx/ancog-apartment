@@ -23,6 +23,11 @@ Whichever you choose: a Singapore region is closest to Davao for both the app an
 2. **Authentication → Sign In / Providers:** turn **off** “Allow new users to sign up”
    (only admins create logins). **Authentication → URL Configuration:** set the Site URL
    to the app's address, e.g. `https://ancog.example.com`.
+   **Authentication → Sign In / Providers → Email:** set **Minimum password length** to
+   **8** and turn **on** **Secure password change**. These match
+   `minimum_password_length` and `secure_password_change` in `supabase/config.jsonc`,
+   which only apply to the local stack; `db push` doesn't copy them to production.
+   Without them, a signed-in session can set a 6-character password through the Auth API.
 3. Push the schema (migrations only; the demo seed is **not** pushed):
 
    ```bash

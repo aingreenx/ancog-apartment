@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { FRANNIE, PASSWORD } from "./helpers";
+import { ADMIN, FRANNIE, PASSWORD, login } from "./helpers";
+
+const CARLA = "room8-carla-7780"; // seeded with a temporary password (must change it)
 
 // Security audit (docs/audit-report.md): a signed-in tenant talks to the Supabase API
 // directly, the way an attacker would, bypassing the app's pages.
@@ -162,5 +164,59 @@ test("the public page shows no tenant names or balances", async ({ request }) =>
     "₱8,045",
   ]) {
     expect(html, secret).not.toContain(secret);
+  }
+});
+
+test("every page sends a Content-Security-Policy (M1)", async ({ page, request }) => {
+  const check = (csp: string | undefined, path: string) => {
+    expect(csp, path).toBeTruthy();
+    expect(csp, path).toContain("default-src 'self'");
+    expect(csp, path).toContain("frame-ancestors 'none'");
+    expect(csp, path).toContain(env("NEXT_PUBLIC_SUPABASE_URL").replace(/\/$/, ""));
+    // The browser tests run a production build: no eval allowed.
+    expect(csp, path).not.toContain("'unsafe-eval'");
+  };
+  for (const path of ["/", "/login"]) {
+    check((await request.get(path)).headers()["content-security-policy"], path);
+  }
+
+  await login(page, ADMIN);
+  const admin = await page.goto("/admin");
+  expect(admin?.url()).toMatch(/\/admin$/);
+  check(admin?.headers()["content-security-policy"], "/admin");
+});
+
+test("the Auth API refuses passwords shorter than 8 characters (M2)", async () => {
+  const supabase = await tenantClient();
+  const { error } = await supabase.auth.updateUser({ password: "abc123" });
+  expect(error?.code).toBe("weak_password");
+});
+
+test("the forced password change is cleared only by really changing it (M3)", async ({ page }) => {
+  const service = createClient(env("NEXT_PUBLIC_SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: carla } = await service
+    .from("profiles")
+    .select("id")
+    .eq("username", CARLA)
+    .single();
+  try {
+    await page.goto("/login");
+    await page.getByLabel("Username or email").fill(CARLA);
+    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/change-password$/);
+
+    await page.getByLabel("New password", { exact: true }).fill("a-new-password-1");
+    await page.getByLabel("Repeat new password").fill("a-new-password-1");
+    await page.getByRole("button", { name: "Save new password" }).click();
+    await expect(page).toHaveURL(/\/portal$/);
+    await page.goto("/portal/pay");
+    await expect(page).toHaveURL(/\/portal\/pay$/);
+  } finally {
+    // Put the seeded account back for the next run.
+    await service.auth.admin.updateUserById(carla!.id, { password: PASSWORD });
+    await service.from("profiles").update({ must_change_password: true }).eq("id", carla!.id);
   }
 });
