@@ -26,7 +26,7 @@ export async function NotificationBell() {
     >
       <Icon d={BELL_ICON} />
       {unread > 0 && (
-        <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold text-white">
+        <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-700 px-1 text-[11px] font-semibold text-white">
           {unread > 99 ? "99+" : unread}
         </span>
       )}
@@ -79,7 +79,7 @@ export async function NotificationsList() {
           No notifications yet.
         </p>
       ) : (
-        <ul className="divide-y divide-zinc-100 overflow-hidden rounded-card border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+        <ul className="divide-y divide-zinc-100 overflow-hidden rounded-card border border-zinc-200/70 bg-white shadow-card dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
           {items.map((n) => (
             <li key={n.id}>
               <form action={openNotification}>

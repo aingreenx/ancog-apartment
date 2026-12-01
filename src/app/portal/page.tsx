@@ -6,7 +6,9 @@ import { requireUser } from "@/lib/auth/dal";
 import { formatDate, formatPeso } from "@/lib/money";
 import { getMyBalance, getMyBills, getMyStay, todayForPortal } from "@/lib/portal/data";
 import { nextDueDate } from "@/lib/portal/due";
+import { firstName, greeting } from "@/lib/ui/greeting";
 import { BillCard } from "./_components/bill-card";
+import { buttonStyles } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "My account" };
 
@@ -29,22 +31,24 @@ async function Home() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="text-sm text-zinc-500">
+        <h1 className="text-3xl">
+          {greeting()}, {firstName(user.displayName)}
+        </h1>
+        <p className="text-zinc-600 dark:text-zinc-400">
           Room {stay.room?.number}
           {!active && stay.end_date && ` · moved out ${formatDate(stay.end_date)}`}
         </p>
-        <h1 className="text-2xl font-semibold">Hi, {user.displayName.split(" ")[0]}</h1>
       </div>
 
       <section
-        className={`rounded-card p-5 ${
+        className={`rounded-card p-5 shadow-card ${
           balance.overdue > 0
-            ? "bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100"
+            ? "border border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-100"
             : "bg-brand text-white dark:bg-emerald-900 dark:text-emerald-50"
         }`}
       >
-        <p className="text-sm opacity-80">Total to pay</p>
-        <p className="text-4xl font-semibold tabular-nums">
+        <p className="font-bold opacity-90">Total to pay</p>
+        <p className="text-5xl font-extrabold tracking-tight tabular-nums">
           {formatPeso(Math.max(balance.balance, 0))}
         </p>
         {balance.overdue > 0 && (
@@ -53,10 +57,7 @@ async function Home() {
           </p>
         )}
         {balance.balance > 0 && (
-          <Link
-            href="/portal/pay"
-            className="mt-3 inline-block rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white"
-          >
+          <Link href="/portal/pay" className={`${buttonStyles({ variant: "gcash" })} mt-4`}>
             Pay with GCash
           </Link>
         )}
@@ -71,7 +72,7 @@ async function Home() {
       </section>
 
       {next && (
-        <section className="flex items-center justify-between rounded-card border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="flex items-center justify-between rounded-card border border-zinc-200/70 bg-white shadow-card p-4 dark:border-zinc-800 dark:bg-zinc-900">
           <div>
             <p className="text-sm text-zinc-500">Next rent</p>
             <p className="font-medium">{formatDate(next)}</p>
@@ -105,7 +106,7 @@ async function Home() {
                 action={
                   <Link
                     href={`/portal/pay?charge=${b.id}`}
-                    className="rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white"
+                    className={buttonStyles({ variant: "gcash", size: "sm" })}
                   >
                     Pay with GCash
                   </Link>

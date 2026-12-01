@@ -17,11 +17,19 @@ async function Login({ searchParams }: { searchParams: Promise<{ next?: string |
 
 export default function LoginPage(props: PageProps<"/login">) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-12">
-      <h1 className="text-2xl font-semibold">Sign in</h1>
+    <>
+      <div>
+        <h1 className="text-2xl">Welcome back</h1>
+        <p className="text-zinc-600 dark:text-zinc-400">
+          Sign in to see your bills, payments and receipts.
+        </p>
+      </div>
       <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
         <Login searchParams={props.searchParams} />
       </Suspense>
-    </main>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        Forgot your password? Ask the apartment admin to give you a new one.
+      </p>
+    </>
   );
 }

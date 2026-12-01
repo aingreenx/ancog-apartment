@@ -38,7 +38,7 @@ function Card({
   actions?: React.ReactNode;
 }) {
   return (
-    <section className="rounded-card border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <section className="rounded-card border border-zinc-200/70 bg-white shadow-card p-4 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{title}</h2>
         {actions}
@@ -124,7 +124,7 @@ async function Tenant({ params }: { params: Promise<{ tenancyId: string }> }) {
         ].map(([label, value, sub]) => (
           <div
             key={label}
-            className="rounded-card border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
+            className="rounded-card border border-zinc-200/70 bg-white shadow-card p-4 dark:border-zinc-800 dark:bg-zinc-900"
           >
             <p className="text-xs font-medium tracking-wide text-zinc-500 uppercase">{label}</p>
             <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>

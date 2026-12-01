@@ -37,7 +37,7 @@ export function LoginForm({ next }: { next?: string }) {
           {state.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className={buttonClass}>
+      <button type="submit" disabled={pending} className={`${buttonClass} w-full`}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
     </form>

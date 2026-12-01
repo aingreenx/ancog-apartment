@@ -2,7 +2,8 @@
 
 /*
  * Design tokens (#30). Palette: paper #F9F9F6, ink #1E2923, green #14452F,
- * terracotta #C05746. Fonts: Montserrat for headings, Inter for text.
+ * terracotta #C05746. Warm and homey: Nunito (a rounded sans) everywhere, soft
+ * shadows instead of hard borders, generous rounding.
  *
  * The app's existing `zinc-*`, `emerald-*` and `red-*` classes are redefined below as
  * scales built from the palette, so every screen follows it:
@@ -57,14 +58,18 @@
   --color-accent: var(--color-red-600);
 
   /* Radius: controls (buttons, inputs) and cards. */
-  --radius-control: 0.625rem;
-  --radius-card: 0.875rem;
+  --radius-control: 0.875rem;
+  --radius-card: 1.25rem;
+
+  /* Soft, offset shadows tinted with the ink green (never a flat gray halo). */
+  --shadow-card: 0 1px 2px rgb(30 41 35 / 0.05), 0 6px 16px -4px rgb(30 41 35 / 0.08);
+  --shadow-raised: 0 2px 4px rgb(30 41 35 / 0.06), 0 16px 32px -8px rgb(30 41 35 / 0.18);
 
   /* Smallest comfortable tap target (44 px): min-h-tap, size-tap. */
   --spacing-tap: 2.75rem;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-montserrat), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-nunito), ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-nunito), ui-rounded, ui-sans-serif, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
@@ -92,7 +97,30 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  h2,
+  h3 {
+    font-weight: 700;
+  }
+
+  /* Small browser details, in the palette. */
+  ::selection {
+    background: var(--color-emerald-200);
+    color: var(--color-zinc-900);
+  }
+  html {
+    accent-color: var(--color-emerald-700);
+    caret-color: var(--color-emerald-700);
+    scrollbar-color: var(--color-zinc-300) transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
   }
 
   /* Visible keyboard focus everywhere, in the brand green. */
