@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { FRANNIE, PASSWORD } from "./helpers";
+import { ADMIN, FRANNIE, PASSWORD, login } from "./helpers";
 
 // Security audit (docs/audit-report.md): a signed-in tenant talks to the Supabase API
 // directly, the way an attacker would, bypassing the app's pages.
@@ -163,4 +163,23 @@ test("the public page shows no tenant names or balances", async ({ request }) =>
   ]) {
     expect(html, secret).not.toContain(secret);
   }
+});
+
+test("every page sends a Content-Security-Policy (M1)", async ({ page, request }) => {
+  const check = (csp: string | undefined, path: string) => {
+    expect(csp, path).toBeTruthy();
+    expect(csp, path).toContain("default-src 'self'");
+    expect(csp, path).toContain("frame-ancestors 'none'");
+    expect(csp, path).toContain(env("NEXT_PUBLIC_SUPABASE_URL").replace(/\/$/, ""));
+    // The browser tests run a production build: no eval allowed.
+    expect(csp, path).not.toContain("'unsafe-eval'");
+  };
+  for (const path of ["/", "/login"]) {
+    check((await request.get(path)).headers()["content-security-policy"], path);
+  }
+
+  await login(page, ADMIN);
+  const admin = await page.goto("/admin");
+  expect(admin?.url()).toMatch(/\/admin$/);
+  check(admin?.headers()["content-security-policy"], "/admin");
 });
