@@ -6,7 +6,7 @@ import apartmentRow from "@/assets/brand/apartment-row.webp";
 import lineArtCream from "@/assets/brand/lineart-cream.png";
 import { MarkerRule, Sparkle, Swatch } from "@/components/doodles";
 import { CalendarIcon, MeterIcon, PhoneIcon } from "@/components/sketch-icons";
-import { Logo } from "@/components/logo";
+import { SiteHeader } from "@/components/site-header";
 import { buttonStyles } from "@/components/ui/button";
 import { formatPeso } from "@/lib/money";
 import {
@@ -380,45 +380,33 @@ async function SiteFooter() {
 export default function LandingPage() {
   return (
     <>
-      <header data-sticky-header className="sticky top-0 z-30 bg-zinc-50 dark:bg-zinc-950">
+      <SiteHeader homeHref="/" stackName>
         <HeaderHeight />
-        <div className={`${container} flex h-[4.25rem] items-center justify-between gap-3`}>
-          <Link
-            href="/"
-            aria-label="Ancog Apartment, top of the page"
-            className="flex min-h-tap shrink-0 items-center rounded-control"
-          >
-            <Logo />
-          </Link>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
-              {NAV.map(([href, label]) => (
-                <a
-                  key={href}
-                  href={href}
-                  className="flex min-h-tap items-center rounded-full px-3 font-bold text-zinc-800 hover:bg-butter/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                >
-                  {label}
-                </a>
-              ))}
-              <Link
-                href="/login"
-                className="flex min-h-tap items-center px-3 font-bold text-zinc-700 underline decoration-zinc-900/30 hover:decoration-zinc-900 dark:text-zinc-300"
-              >
-                Sign in
-              </Link>
-            </nav>
+        <nav aria-label="Sections" className="hidden items-center gap-1 lg:flex">
+          {NAV.map(([href, label]) => (
             <a
-              href="#visit"
-              className={`${buttonStyles({ variant: "accent", size: "sm" })} min-h-tap px-3 whitespace-nowrap sm:px-3.5`}
+              key={href}
+              href={href}
+              className="flex min-h-tap items-center rounded-full px-3 font-bold whitespace-nowrap text-zinc-800 hover:bg-butter/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
-              Ask about a room
+              {label}
             </a>
-            <MobileMenu links={NAV} />
-          </div>
-        </div>
-        <MarkerRule className="absolute inset-x-0 top-full -translate-y-1/2" />
-      </header>
+          ))}
+          <Link
+            href="/login"
+            className="flex min-h-tap items-center px-3 font-bold whitespace-nowrap text-zinc-700 underline decoration-zinc-900/30 hover:decoration-zinc-900 dark:text-zinc-300"
+          >
+            Sign in
+          </Link>
+        </nav>
+        <a
+          href="#visit"
+          className={`${buttonStyles({ variant: "accent", size: "sm" })} min-h-tap px-3 whitespace-nowrap sm:px-3.5`}
+        >
+          Ask about a room
+        </a>
+        <MobileMenu links={NAV} />
+      </SiteHeader>
 
       <main className="flex-1">
         {/* Hero: the drawing of the building leads. */}

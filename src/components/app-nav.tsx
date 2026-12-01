@@ -44,10 +44,10 @@ export function TopNav({ items }: { items: NavItem[] }) {
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`rounded-full border-[1.5px] px-3.5 py-1.5 text-sm font-bold ${
+              className={`flex min-h-tap items-center rounded-full px-3 font-bold whitespace-nowrap ${
                 active
-                  ? "border-zinc-900/85 bg-butter text-zinc-900 dark:border-zinc-600 dark:bg-emerald-900 dark:text-emerald-50"
-                  : "border-transparent text-zinc-700 hover:bg-butter/50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                  ? "bg-butter text-zinc-900 dark:bg-emerald-900 dark:text-emerald-50"
+                  : "text-zinc-800 hover:bg-butter/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
               }`}
             >
               {item.label}

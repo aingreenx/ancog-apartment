@@ -61,7 +61,7 @@ async function Home() {
           </p>
         )}
         {balance.balance > 0 && (
-          <Link href="/portal/pay" className={`${buttonStyles({ variant: "gcash" })} mt-4`}>
+          <Link href="/portal/pay" className={`${buttonStyles()} mt-4`}>
             Pay with GCash
           </Link>
         )}
@@ -110,7 +110,7 @@ async function Home() {
                 action={
                   <Link
                     href={`/portal/pay?charge=${b.id}`}
-                    className={buttonStyles({ variant: "gcash", size: "sm" })}
+                    className={buttonStyles({ size: "sm" })}
                   >
                     Pay with GCash
                   </Link>

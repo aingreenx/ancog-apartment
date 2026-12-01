@@ -23,7 +23,7 @@ export function MobileMenu({ links }: { links: [href: string, label: string][] }
   }, [open]);
 
   return (
-    <div ref={ref} className="relative md:hidden">
+    <div ref={ref} className="relative lg:hidden">
       <button
         type="button"
         aria-expanded={open}
