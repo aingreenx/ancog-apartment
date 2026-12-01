@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { ADMIN, FRANNIE, PASSWORD, login } from "./helpers";
 
+const CARLA = "room8-carla-7780"; // seeded with a temporary password (must change it)
+
 // Security audit (docs/audit-report.md): a signed-in tenant talks to the Supabase API
 // directly, the way an attacker would, bypassing the app's pages.
 
@@ -188,4 +190,33 @@ test("the Auth API refuses passwords shorter than 8 characters (M2)", async () =
   const supabase = await tenantClient();
   const { error } = await supabase.auth.updateUser({ password: "abc123" });
   expect(error?.code).toBe("weak_password");
+});
+
+test("the forced password change is cleared only by really changing it (M3)", async ({ page }) => {
+  const service = createClient(env("NEXT_PUBLIC_SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: carla } = await service
+    .from("profiles")
+    .select("id")
+    .eq("username", CARLA)
+    .single();
+  try {
+    await page.goto("/login");
+    await page.getByLabel("Username or email").fill(CARLA);
+    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/change-password$/);
+
+    await page.getByLabel("New password", { exact: true }).fill("a-new-password-1");
+    await page.getByLabel("Repeat new password").fill("a-new-password-1");
+    await page.getByRole("button", { name: "Save new password" }).click();
+    await expect(page).toHaveURL(/\/portal$/);
+    await page.goto("/portal/pay");
+    await expect(page).toHaveURL(/\/portal\/pay$/);
+  } finally {
+    // Put the seeded account back for the next run.
+    await service.auth.admin.updateUserById(carla!.id, { password: PASSWORD });
+    await service.from("profiles").update({ must_change_password: true }).eq("id", carla!.id);
+  }
 });

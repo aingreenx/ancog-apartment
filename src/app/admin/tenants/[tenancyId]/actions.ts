@@ -115,6 +115,8 @@ export async function resetPassword(_prev: FormResult, form: FormData): Promise<
   const { error } = await createServiceClient().auth.admin.updateUserById(profileId, { password });
   if (error) return { status: "error", error: "Couldn't set the password. Please try again." };
 
+  // After the password update: changing a password clears the flag (database trigger),
+  // so it's set again here for the tenant's first sign-in.
   const supabase = await createClient();
   await supabase.from("profiles").update({ must_change_password: true }).eq("id", profileId);
   refresh();
