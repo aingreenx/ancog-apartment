@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import apartmentRow from "@/assets/brand/apartment-row.jpg";
-import { Sparkle, Swatch } from "@/components/doodles";
+import { MarkerRule, Sparkle, Swatch } from "@/components/doodles";
 import { Logo } from "@/components/logo";
 import { buttonStyles } from "@/components/ui/button";
 import { formatPeso } from "@/lib/money";
@@ -15,6 +15,7 @@ import {
   type PublicContact,
   type PublicRoom,
 } from "@/lib/public/landing";
+import { MobileMenu } from "./_landing/mobile-menu";
 
 export const metadata: Metadata = {
   title: { absolute: "Ancog Apartment · Rooms for rent in Salvacion, Davao del Norte" },
@@ -23,10 +24,6 @@ export const metadata: Metadata = {
 };
 
 const container = "mx-auto w-full max-w-6xl px-4 sm:px-6";
-
-function mapsUrl(address: string) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
-}
 
 // ---- Live pieces (read when the page is opened) ---------------------------------------
 
@@ -165,7 +162,7 @@ function ContactButtons({ contact, layout }: { contact: PublicContact; layout: "
       )}
       {(!bar || !contact.phone) && (
         <a
-          href={mapsUrl(contact.address)}
+          href={contact.mapsUrl}
           target="_blank"
           rel="noopener noreferrer"
           className={`${buttonStyles({ variant: contact.phone ? "secondary" : "primary" })} ${grow}`}
@@ -221,8 +218,11 @@ async function Visit() {
 async function PhoneActionBar() {
   const contact = await getPublicContact();
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t-[1.5px] border-zinc-900/85 bg-zinc-50/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden dark:border-zinc-700 dark:bg-zinc-950/95">
-      <ContactButtons contact={contact} layout="bar" />
+    <div className="fixed inset-x-0 bottom-0 z-20 bg-zinc-50/95 backdrop-blur sm:hidden dark:bg-zinc-950/95">
+      <MarkerRule />
+      <div className="flex gap-2 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <ContactButtons contact={contact} layout="bar" />
+      </div>
     </div>
   );
 }
@@ -273,40 +273,141 @@ const STEPS = [
   },
 ];
 
+const NAV: [href: string, label: string][] = [
+  ["#rooms", "Rooms"],
+  ["#bills", "How billing works"],
+  ["#visit", "Contact"],
+];
+
+/**
+ * Closing section: roof green with the drawing of the building standing on its top edge,
+ * then everything needed to visit or get in touch.
+ */
+async function SiteFooter() {
+  const [contact, rooms] = await Promise.all([getPublicContact(), getPublicRooms()]);
+  const free = rooms?.filter((r) => r.vacant).length ?? null;
+  const cheapest = rooms && rooms.length > 0 ? Math.min(...rooms.map((r) => r.rent)) : null;
+  const heading = "text-base font-extrabold text-emerald-100";
+  const link =
+    "inline-flex min-h-tap items-center font-bold text-white underline decoration-white/50 underline-offset-4 hover:decoration-white focus-visible:outline-white";
+
+  return (
+    <footer className="mt-[clamp(10rem,36vw,18rem)] bg-emerald-800 text-white dark:bg-emerald-950">
+      {/* The building stands on the green: its ground line sits on the footer's top edge. */}
+      <div className="relative mx-auto w-[min(34rem,88vw)]">
+        <Image
+          src={apartmentRow}
+          alt=""
+          sizes="(min-width: 640px) 544px, 88vw"
+          className="footer-building absolute bottom-0 left-0 h-auto w-full translate-y-[22%]"
+        />
+      </div>
+
+      <div
+        className={`${container} grid gap-x-8 gap-y-8 pt-16 pb-10 sm:grid-cols-2 sm:pt-20 lg:grid-cols-4`}
+      >
+        <div className="flex flex-col gap-1.5">
+          <h2 className={heading}>Find us</h2>
+          <p className="text-lg font-bold">{contact.address}</p>
+          <a href={contact.mapsUrl} target="_blank" rel="noopener noreferrer" className={link}>
+            Get directions
+          </a>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <h2 className={heading}>Contact</h2>
+          {contact.phone ? (
+            <>
+              <a href={`tel:${contact.phone}`} className={`${link} text-lg`}>
+                {contact.phoneDisplay}
+              </a>
+              <p className="text-emerald-50">Call or text to ask about a room.</p>
+            </>
+          ) : (
+            <p className="text-emerald-50">Drop by and ask for the owner.</p>
+          )}
+          {contact.facebook && (
+            <a href={contact.facebook} target="_blank" rel="noopener noreferrer" className={link}>
+              Message us on Facebook
+            </a>
+          )}
+        </div>
+
+        {contact.viewingHours && (
+          <div className="flex flex-col gap-1.5">
+            <h2 className={heading}>Viewing hours</h2>
+            <p className="text-lg font-bold">{contact.viewingHours}</p>
+          </div>
+        )}
+
+        {free !== null && cheapest !== null && (
+          <div className="flex flex-col gap-1.5">
+            <h2 className={heading}>Rooms</h2>
+            <p className="text-lg font-bold">
+              {free === 0
+                ? "All rooms are taken right now"
+                : `${free} room${free === 1 ? "" : "s"} free right now`}
+            </p>
+            <p className="text-emerald-50">Rooms from {formatPeso(cheapest)}/month</p>
+          </div>
+        )}
+      </div>
+
+      <div className={container}>
+        <div className="flex flex-col gap-1 border-t border-white/20 pt-6 pb-28 text-sm text-emerald-50 sm:flex-row sm:items-center sm:justify-between sm:pb-6">
+          <p>© 2026 Ancog Apartment</p>
+          <Link href="/login" className={`${link} text-sm`}>
+            Sign in
+          </Link>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
 export default function LandingPage() {
   return (
     <>
-      <header className="sticky top-0 z-20 border-b-[1.5px] border-zinc-900/85 bg-zinc-50/90 backdrop-blur dark:border-zinc-700 dark:bg-zinc-950/90">
-        <div className={`${container} flex h-16 items-center justify-between gap-4`}>
+      <header className="sticky top-0 z-30 bg-zinc-50/92 backdrop-blur dark:bg-zinc-950/92">
+        <div className={`${container} flex h-[4.25rem] items-center justify-between gap-3`}>
           <Link
             href="/"
             aria-label="Ancog Apartment, top of the page"
-            className="flex min-h-tap items-center"
+            className="flex min-h-tap shrink-0 items-center rounded-control"
           >
             <Logo />
           </Link>
-          <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
-            {[
-              ["#rooms", "Rooms and rent"],
-              ["#bills", "Bills"],
-              ["#visit", "Visit"],
-            ].map(([href, label]) => (
-              <a
-                key={href}
-                href={href}
-                className="rounded-full px-3.5 py-2 font-bold text-zinc-800 hover:bg-butter/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
+              {NAV.map(([href, label]) => (
+                <a
+                  key={href}
+                  href={href}
+                  className="flex min-h-tap items-center rounded-full px-3 font-bold text-zinc-800 hover:bg-butter/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                >
+                  {label}
+                </a>
+              ))}
+              <Link
+                href="/login"
+                className="flex min-h-tap items-center px-3 font-bold text-zinc-700 underline decoration-zinc-900/30 hover:decoration-zinc-900 dark:text-zinc-300"
               >
-                {label}
-              </a>
-            ))}
-          </nav>
-          <Link href="/login" className={buttonStyles({ variant: "secondary", size: "sm" })}>
-            Tenant sign in
-          </Link>
+                Sign in
+              </Link>
+            </nav>
+            <a
+              href="#visit"
+              className={`${buttonStyles({ variant: "accent", size: "sm" })} min-h-tap px-3 whitespace-nowrap sm:px-3.5`}
+            >
+              Ask about a room
+            </a>
+            <MobileMenu links={NAV} />
+          </div>
         </div>
+        <MarkerRule />
       </header>
 
-      <main className="flex-1 pb-24 sm:pb-0">
+      <main className="flex-1">
         {/* Hero: the drawing of the building leads. */}
         <section
           className={`${container} landing-enter grid min-h-[calc(100svh-4rem)] items-center gap-8 py-10 lg:grid-cols-2 lg:gap-12`}
@@ -328,7 +429,7 @@ export default function LandingPage() {
               <FreeRoomsLine />
             </Suspense>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <a href="#visit" className={buttonStyles()}>
+              <a href="#visit" className={buttonStyles({ variant: "accent" })}>
                 Ask about a room
               </a>
               <a href="#rooms" className={buttonStyles({ variant: "secondary" })}>
@@ -421,16 +522,9 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t-[1.5px] border-zinc-900/85 py-8 dark:border-zinc-700">
-        <div
-          className={`${container} flex flex-col gap-3 text-sm text-zinc-700 sm:flex-row sm:items-center sm:justify-between dark:text-zinc-400`}
-        >
-          <p>Ancog Apartment · Salvacion, Davao del Norte</p>
-          <Link href="/login" className="inline-flex min-h-tap items-center font-bold underline">
-            Tenant and admin sign in
-          </Link>
-        </div>
-      </footer>
+      <Suspense fallback={<div className="h-64 bg-emerald-800" aria-hidden />}>
+        <SiteFooter />
+      </Suspense>
 
       <Suspense fallback={null}>
         <PhoneActionBar />

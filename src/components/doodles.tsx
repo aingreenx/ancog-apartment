@@ -60,3 +60,25 @@ export function Sparkle({ className = "h-5 w-5" }: { className?: string }) {
     </svg>
   );
 }
+
+/** A wobbly marker line, used instead of a ruler-straight border. */
+export function MarkerRule({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 1200 8"
+      preserveAspectRatio="none"
+      className={`pointer-events-none block h-2 w-full ${className}`}
+    >
+      <path
+        d="M0 4.5 C 120 2.5, 260 6, 400 4 S 680 2.2, 820 4.6 S 1080 6.2, 1200 3.6"
+        fill="none"
+        stroke="var(--color-zinc-900)"
+        strokeOpacity="0.28"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}

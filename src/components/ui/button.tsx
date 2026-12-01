@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost" | "gcash";
+export type ButtonVariant = "primary" | "secondary" | "accent" | "danger" | "ghost" | "gcash";
 export type ButtonSize = "md" | "sm";
 
 // Marker look: an ink outline on every button, a 1px press on click.
@@ -12,6 +12,8 @@ const variants: Record<ButtonVariant, string> = {
     "bg-brand text-white hover:bg-brand-hover dark:bg-emerald-400 dark:text-zinc-950 dark:hover:bg-emerald-300",
   secondary:
     "bg-white text-zinc-900 hover:bg-butter/60 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800",
+  // Terracotta, from the doors in the drawings: the one call to action on public pages.
+  accent: "bg-red-700 text-white hover:bg-red-800 dark:bg-red-400 dark:text-zinc-950",
   // GCash's own blue, so tenants recognise where the money goes.
   gcash: "bg-blue-700 text-white hover:bg-blue-800",
   danger: "bg-red-700 text-white hover:bg-red-800 dark:bg-red-400 dark:text-zinc-950",

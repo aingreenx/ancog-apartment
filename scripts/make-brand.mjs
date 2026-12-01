@@ -44,7 +44,7 @@ await row
 //    a margin all round; the house then fills about 80% of the square.
 const house = sharp(`${SRC}/house.jpg`).extract({ left: 64, top: 64, width: 1920, height: 1920 });
 const houseBuf = await house.png().toBuffer();
-// Tighter crop around the house itself for small sizes (logo, favicon).
+// Tighter crop around the house itself for small sizes (favicon, badge).
 const houseTight = await sharp(houseBuf)
   .extract({ left: 250, top: 300, width: 1450, height: 1450 })
   .png()
@@ -56,7 +56,6 @@ const png = (buf, size, file) =>
     .png({ palette: true, quality: 90, compressionLevel: 9 })
     .toFile(file);
 await Promise.all([
-  sharp(houseTight).resize(256).webp({ quality: 90 }).toFile("src/assets/brand/house-mark.webp"),
   png(houseBuf, 192, "public/icons/icon-192.png"),
   png(houseBuf, 512, "public/icons/icon-512.png"),
   png(houseBuf, 180, "src/app/apple-icon.png"),

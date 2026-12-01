@@ -208,10 +208,28 @@ export async function savePublicContact(
     return fail("Paste the page link, e.g. https://www.facebook.com/yourpage", "facebookUrl");
   }
 
+  const maps = optionalText(form.get("mapsUrl"));
+  if (
+    maps &&
+    (!/^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.[a-z.]+\/maps)\S*$/.test(
+      maps,
+    ) ||
+      maps.length > 300)
+  ) {
+    return fail("Paste the Google Maps share link, e.g. https://maps.app.goo.gl/…", "mapsUrl");
+  }
+  const hours = optionalText(form.get("viewingHours"));
+  if (hours && hours.length > 60) return fail("Use at most 60 characters.", "viewingHours");
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("app_settings")
-    .update({ contact_phone: phone, facebook_url: facebook })
+    .update({
+      contact_phone: phone,
+      facebook_url: facebook,
+      maps_url: maps,
+      viewing_hours: hours,
+    })
     .eq("id", true);
   if (error) return fail("Couldn't save. Please try again.");
   refresh();

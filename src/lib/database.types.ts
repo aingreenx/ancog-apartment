@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "app_settings": {
                   Row: {
-                    "apartment_address": string | null,"contact_phone": string | null,"facebook_url": string | null,"gcash_name": string | null,"gcash_number": string | null,"gcash_qr_path": string | null,"id": boolean,"receipt_signature_path": string | null,"updated_at": string
+                    "apartment_address": string | null,"contact_phone": string | null,"facebook_url": string | null,"gcash_name": string | null,"gcash_number": string | null,"gcash_qr_path": string | null,"id": boolean,"maps_url": string | null,"receipt_signature_path": string | null,"updated_at": string,"viewing_hours": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "apartment_address"?: string | null,"contact_phone"?: string | null,"facebook_url"?: string | null,"gcash_name"?: string | null,"gcash_number"?: string | null,"gcash_qr_path"?: string | null,"id"?: boolean,"receipt_signature_path"?: string | null,"updated_at"?: string
+                    "apartment_address"?: string | null,"contact_phone"?: string | null,"facebook_url"?: string | null,"gcash_name"?: string | null,"gcash_number"?: string | null,"gcash_qr_path"?: string | null,"id"?: boolean,"maps_url"?: string | null,"receipt_signature_path"?: string | null,"updated_at"?: string,"viewing_hours"?: string | null
                   }
                   Update: {
-                    "apartment_address"?: string | null,"contact_phone"?: string | null,"facebook_url"?: string | null,"gcash_name"?: string | null,"gcash_number"?: string | null,"gcash_qr_path"?: string | null,"id"?: boolean,"receipt_signature_path"?: string | null,"updated_at"?: string
+                    "apartment_address"?: string | null,"contact_phone"?: string | null,"facebook_url"?: string | null,"gcash_name"?: string | null,"gcash_number"?: string | null,"gcash_qr_path"?: string | null,"id"?: boolean,"maps_url"?: string | null,"receipt_signature_path"?: string | null,"updated_at"?: string,"viewing_hours"?: string | null
                   }
                   Relationships: [
                     
@@ -554,7 +554,7 @@ isOneToOne: false
                            },
 "public_contact":
 { Args: Record<PropertyKey, never>; Returns: {
-              "address": string,"facebook_url": string,"phone": string
+              "address": string,"facebook_url": string,"maps_url": string,"phone": string,"viewing_hours": string
             }[]
                            },
 "public_rooms":

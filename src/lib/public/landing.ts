@@ -17,6 +17,9 @@ export interface PublicContact {
   phone: string | null;
   phoneDisplay: string | null;
   facebook: string | null;
+  /** Exact map link from Settings, or a search for the address. */
+  mapsUrl: string;
+  viewingHours: string | null;
 }
 
 // The public page runs as nobody (anon key, no cookies): it can only call the two
@@ -44,6 +47,10 @@ export async function getPublicContact(): Promise<PublicContact> {
     phone: row?.phone ?? null,
     phoneDisplay: row?.phone ? formatMobile(row.phone) : null,
     facebook: row?.facebook_url ?? null,
+    mapsUrl:
+      row?.maps_url ||
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(row?.address || DEFAULT_ADDRESS)}`,
+    viewingHours: row?.viewing_hours ?? null,
   };
 }
 

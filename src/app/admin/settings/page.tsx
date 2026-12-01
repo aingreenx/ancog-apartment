@@ -86,6 +86,8 @@ async function Settings() {
         <PublicContactForm
           phone={s.contact_phone ? formatMobile(s.contact_phone) : null}
           facebook={s.facebook_url}
+          mapsUrl={s.maps_url}
+          viewingHours={s.viewing_hours}
         />
       </Card>
 
