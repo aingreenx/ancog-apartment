@@ -1,27 +1,28 @@
 import type { ButtonHTMLAttributes } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost" | "gcash";
+export type ButtonVariant = "primary" | "secondary" | "accent" | "danger" | "ghost";
 export type ButtonSize = "md" | "sm";
 
+// Marker look: an ink outline on every button, a 1px press on click.
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-control font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "ink inline-flex items-center justify-center gap-2 rounded-control font-bold transition-[background-color,transform] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60";
 
 const variants: Record<ButtonVariant, string> = {
   primary:
     "bg-brand text-white hover:bg-brand-hover dark:bg-emerald-400 dark:text-zinc-950 dark:hover:bg-emerald-300",
   secondary:
-    "border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800",
-  // GCash's own blue, so tenants recognise where the money goes.
-  gcash: "bg-blue-700 text-white shadow-card hover:bg-blue-800",
+    "bg-white text-zinc-900 hover:bg-butter/60 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800",
+  // Terracotta, from the doors in the drawings: the one call to action on public pages.
+  accent: "bg-red-700 text-white hover:bg-red-800 dark:bg-red-400 dark:text-zinc-950",
   danger: "bg-red-700 text-white hover:bg-red-800 dark:bg-red-400 dark:text-zinc-950",
   ghost:
-    "text-zinc-700 underline-offset-4 hover:bg-zinc-100 hover:underline dark:text-zinc-300 dark:hover:bg-zinc-800",
+    "border-transparent text-zinc-800 underline-offset-4 hover:bg-butter/50 hover:underline dark:text-zinc-200 dark:hover:bg-zinc-800",
 };
 
 const sizes: Record<ButtonSize, string> = {
   // 44 px tall: comfortable for thumbs.
-  md: "min-h-tap px-5 py-2 text-base font-bold",
-  sm: "min-h-10 px-3.5 py-1.5 text-sm font-semibold",
+  md: "min-h-tap px-5 py-2 text-base",
+  sm: "min-h-10 px-3.5 py-1.5 text-sm",
 };
 
 /** Class names for a button, or for a link that looks like one. */

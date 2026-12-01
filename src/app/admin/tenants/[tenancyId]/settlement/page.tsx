@@ -7,6 +7,8 @@ import { DEFAULT_ADDRESS } from "@/lib/receipts/receipt-data";
 import { formatDate, formatPeso } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "./print-button";
+import Image from "next/image";
+import receiptArt from "@/assets/brand/receipt-art.png";
 
 export const metadata: Metadata = { title: "Move-out settlement" };
 
@@ -60,13 +62,21 @@ async function Settlement({ params }: { params: Promise<{ tenancyId: string }> }
   const deductions = onDay.filter((c) => c.type === "deduction");
 
   return (
-    <article className="mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-card border border-zinc-200/70 bg-white shadow-card p-6 text-sm print:border-0 print:p-0 dark:border-zinc-800 dark:bg-zinc-900 print:dark:bg-white print:dark:text-black">
-      <header className="border-b-2 border-zinc-900 pb-3 dark:border-zinc-100 print:dark:border-zinc-900">
-        <p className="text-xl font-bold tracking-wide">ANCOG APARTMENT</p>
-        <p>Move-out settlement</p>
-        <p className="text-xs text-zinc-500">
-          {settings.data?.apartment_address || DEFAULT_ADDRESS}
-        </p>
+    <article className="mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-card ink bg-white p-6 text-sm print:border-0 print:p-0 dark:bg-zinc-900 print:dark:bg-white print:dark:text-black">
+      <header className="flex items-center justify-between gap-4 border-b-2 border-zinc-900 pb-3 dark:border-zinc-100 print:dark:border-zinc-900">
+        <div>
+          <p className="text-xl font-bold tracking-wide">ANCOG APARTMENT</p>
+          <p>Move-out settlement</p>
+          <p className="text-xs text-zinc-500">
+            {settings.data?.apartment_address || DEFAULT_ADDRESS}
+          </p>
+        </div>
+        <Image
+          src={receiptArt}
+          alt=""
+          sizes="128px"
+          className="h-auto w-28 shrink-0 mix-blend-multiply dark:invert print:dark:invert-0"
+        />
       </header>
 
       <dl className="grid grid-cols-[9rem_1fr] gap-y-1">

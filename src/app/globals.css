@@ -1,69 +1,73 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (#30). Palette: paper #F9F9F6, ink #1E2923, green #14452F,
- * terracotta #C05746. Warm and homey: Nunito (a rounded sans) everywhere, soft
- * shadows instead of hard borders, generous rounding.
+ * Design: "sketchbook". The look comes from the hand-drawn marker artwork in
+ * brand/source/: cream paper, ink outlines, the deep green roof, terracotta doors and
+ * sage / butter swatches. Nunito (rounded sans) for all text.
  *
- * The app's existing `zinc-*`, `emerald-*` and `red-*` classes are redefined below as
- * scales built from the palette, so every screen follows it:
- *   zinc    = neutrals tinted toward the ink green (50 is the paper, 900 the ink)
- *   emerald = the brand green (700 is #14452F): primary buttons, success, "paid"
- *   red     = terracotta (600 is #C05746): overdue, errors, danger
- * Contrast (WCAG AA) was checked for every text/background pair the app uses. #C05746
- * itself is 4.47:1 on white, so small text uses red-700 (6.5:1).
+ * The app's existing class names are mapped onto this palette, so every screen follows it:
+ *   zinc    = warm paper-to-ink neutrals (50 is the paper, 900 the ink)
+ *   emerald = the roof green (700): primary actions, success, "paid"
+ *   red     = the door terracotta (600): overdue, errors, danger; 700 for small text
+ *   white   = the slightly lighter paper used for cards and fields
+ * Every text/background pair the app uses was checked for WCAG AA contrast.
  */
 @theme {
-  --color-zinc-50: #f9f9f6;
-  --color-zinc-100: #f1f2ee;
-  --color-zinc-200: #e3e6e0;
-  --color-zinc-300: #cbd0c8;
-  --color-zinc-400: #9aa398;
-  --color-zinc-500: #677168;
-  --color-zinc-600: #4f5951;
-  --color-zinc-700: #39433d;
-  --color-zinc-800: #28312c;
-  --color-zinc-900: #1e2923;
-  --color-zinc-950: #131a16;
+  --color-white: #fffdf8;
 
-  --color-emerald-50: #eef6f1;
-  --color-emerald-100: #d5eadd;
-  --color-emerald-200: #aed5be;
-  --color-emerald-300: #7db899;
-  --color-emerald-400: #5ba882;
-  --color-emerald-500: #2c7753;
-  --color-emerald-600: #1d5e41;
-  --color-emerald-700: #14452f;
-  --color-emerald-800: #0f3624;
-  --color-emerald-900: #0b281b;
-  --color-emerald-950: #06170f;
+  --color-zinc-50: #fbf5ea;
+  --color-zinc-100: #f3ebdc;
+  --color-zinc-200: #e6dcc8;
+  --color-zinc-300: #cfc3ac;
+  --color-zinc-400: #a69b85;
+  --color-zinc-500: #6e6656;
+  --color-zinc-600: #585244;
+  --color-zinc-700: #433e33;
+  --color-zinc-800: #2f2c24;
+  --color-zinc-900: #22261f;
+  --color-zinc-950: #17180f;
 
-  --color-red-50: #fbf1ee;
-  --color-red-100: #f6ded8;
-  --color-red-200: #edbdb2;
-  --color-red-300: #e6aea2;
-  --color-red-400: #de8e7e;
-  --color-red-500: #cf6a58;
-  --color-red-600: #c05746;
-  --color-red-700: #9e4130;
-  --color-red-800: #7f3426;
-  --color-red-900: #5e271d;
-  --color-red-950: #3a160f;
+  --color-emerald-50: #eef4ee;
+  --color-emerald-100: #d8e6d8;
+  --color-emerald-200: #b5cfb6;
+  --color-emerald-300: #8db495;
+  --color-emerald-400: #6a9e7b;
+  --color-emerald-500: #3f7a5a;
+  --color-emerald-600: #2e6449;
+  --color-emerald-700: #255640;
+  --color-emerald-800: #1c4432;
+  --color-emerald-900: #143225;
+  --color-emerald-950: #0b1e15;
 
-  /* Names for new code: bg-paper, text-ink, bg-brand, text-accent… */
+  --color-red-50: #fbefe8;
+  --color-red-100: #f6dccf;
+  --color-red-200: #edbba4;
+  --color-red-300: #e2a089;
+  --color-red-400: #d9866a;
+  --color-red-500: #cd6e4c;
+  --color-red-600: #c4613d;
+  --color-red-700: #a34a2c;
+  --color-red-800: #833b23;
+  --color-red-900: #62301e;
+  --color-red-950: #3d1a0e;
+
+  /* The marker swatches behind the drawings. */
+  --color-sage: #bfd3bd;
+  --color-butter: #f1e4a9;
+
+  /* Names for new code. */
   --color-paper: var(--color-zinc-50);
   --color-ink: var(--color-zinc-900);
   --color-brand: var(--color-emerald-700);
   --color-brand-hover: var(--color-emerald-800);
   --color-accent: var(--color-red-600);
 
-  /* Radius: controls (buttons, inputs) and cards. */
   --radius-control: 0.875rem;
   --radius-card: 1.25rem;
 
-  /* Soft, offset shadows tinted with the ink green (never a flat gray halo). */
-  --shadow-card: 0 1px 2px rgb(30 41 35 / 0.05), 0 6px 16px -4px rgb(30 41 35 / 0.08);
-  --shadow-raised: 0 2px 4px rgb(30 41 35 / 0.06), 0 16px 32px -8px rgb(30 41 35 / 0.18);
+  /* Flat, like marker on paper: outlines do the work, shadows stay faint. */
+  --shadow-card: 0 1px 0 rgb(34 38 31 / 0.06);
+  --shadow-raised: 0 18px 40px -18px rgb(34 38 31 / 0.35);
 
   /* Smallest comfortable tap target (44 px): min-h-tap, size-tap. */
   --spacing-tap: 2.75rem;
@@ -98,18 +102,12 @@
   h3 {
     font-family: var(--font-display);
     font-weight: 800;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
-  h2,
-  h3 {
-    font-weight: 700;
-  }
-
-  /* Small browser details, in the palette. */
   ::selection {
-    background: var(--color-emerald-200);
+    background: var(--color-butter);
     color: var(--color-zinc-900);
   }
   html {
@@ -120,12 +118,12 @@
   }
   a {
     text-underline-offset: 0.2em;
-    text-decoration-thickness: 1px;
+    text-decoration-thickness: 1.5px;
   }
 
-  /* Visible keyboard focus everywhere, in the brand green. */
+  /* Visible keyboard focus everywhere, in the roof green. */
   :focus-visible {
-    outline: 2px solid var(--color-emerald-500);
+    outline: 2.5px solid var(--color-emerald-600);
     outline-offset: 2px;
   }
 
@@ -133,14 +131,14 @@
   @keyframes landing-enter {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(14px);
     }
   }
   .landing-enter > * {
-    animation: landing-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: landing-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   .landing-enter > *:nth-child(2) {
-    animation-delay: 0.12s;
+    animation-delay: 0.15s;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -150,5 +148,25 @@
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* Ink outline: the marker line around cards, fields and buttons. */
+@utility ink {
+  border-style: solid;
+  border-width: 1.5px;
+  border-color: color-mix(in oklab, var(--color-zinc-900) 85%, transparent);
+  @media (prefers-color-scheme: dark) {
+    border-color: var(--color-zinc-600);
+  }
+}
+
+/* Lighter ink for inner dividers and quiet boxes. */
+@utility ink-soft {
+  border-style: solid;
+  border-width: 1.5px;
+  border-color: color-mix(in oklab, var(--color-zinc-900) 22%, transparent);
+  @media (prefers-color-scheme: dark) {
+    border-color: var(--color-zinc-800);
   }
 }

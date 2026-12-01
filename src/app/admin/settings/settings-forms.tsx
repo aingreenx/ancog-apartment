@@ -7,7 +7,6 @@ import { createClient } from "@/lib/supabase/client";
 import {
   changeMyPassword,
   saveGcash,
-  saveMeterSerials,
   saveMyName,
   savePublicContact,
   saveReceipt,
@@ -236,62 +235,40 @@ export function ReceiptForm({
   );
 }
 
-export function MeterSerialsForm({
-  rooms,
-}: {
-  rooms: { id: string; number: number; meter_serial: string | null }[];
-}) {
-  const [state, onSubmit, pending] = useSettingsForm(saveMeterSerials);
-  return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {rooms.map((r) => (
-          <Field key={r.id} label={`Room ${r.number}`} htmlFor={`serial-${r.id}`}>
-            <input
-              id={`serial-${r.id}`}
-              name={`serial-${r.id}`}
-              defaultValue={r.meter_serial ?? ""}
-              maxLength={40}
-              autoCapitalize="characters"
-              placeholder="Serial no."
-              className={`${inputClass} font-mono`}
-            />
-          </Field>
-        ))}
-      </div>
-      <button type="submit" disabled={pending} className={`${buttonClass} self-start`}>
-        {pending ? "Saving…" : "Save serial numbers"}
-      </button>
-      <Status state={state} />
-    </form>
-  );
-}
-
 export function MyNameForm({ displayName }: { displayName: string }) {
   const [state, onSubmit, pending] = useSettingsForm(saveMyName);
+  const error = fieldError(state, "displayName");
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-      <Field
-        label="Your name"
-        htmlFor="displayName"
-        error={fieldError(state, "displayName")}
-        className="flex-1"
-      >
+    <form onSubmit={onSubmit} className="flex flex-col gap-1">
+      <label htmlFor="displayName" className="text-sm font-medium">
+        Your name
+      </label>
+      {/* The field keeps its width; the button sits beside it on wider screens. */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <input
           id="displayName"
           name="displayName"
           defaultValue={displayName}
           maxLength={60}
           required
-          className={inputClass}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "displayName-error" : undefined}
+          className={`${inputClass} sm:w-[28rem] sm:max-w-full sm:shrink-0`}
         />
-      </Field>
-      <button type="submit" disabled={pending} className={buttonClass}>
-        {pending ? "Saving…" : "Save name"}
-      </button>
-      <div className="sm:basis-full">
-        <Status state={state} />
+        <button
+          type="submit"
+          disabled={pending}
+          className={`${buttonClass} shrink-0 self-start sm:self-auto`}
+        >
+          {pending ? "Saving…" : "Save name"}
+        </button>
       </div>
+      {error && (
+        <p id="displayName-error" className="text-sm text-red-700 dark:text-red-400">
+          {error}
+        </p>
+      )}
+      <Status state={state} />
     </form>
   );
 }
@@ -353,9 +330,11 @@ export function ChangePasswordForm() {
 export function PublicContactForm({
   phone,
   facebook,
+  mapsUrl,
 }: {
   phone: string | null;
   facebook: string | null;
+  mapsUrl: string | null;
 }) {
   const [state, onSubmit, pending] = useSettingsForm(savePublicContact);
   return (
@@ -387,6 +366,21 @@ export function PublicContactForm({
             type="url"
             defaultValue={facebook ?? ""}
             placeholder="https://www.facebook.com/…"
+            className={inputClass}
+          />
+        </Field>
+        <Field
+          label="Google Maps link (optional)"
+          htmlFor="mapsUrl"
+          error={fieldError(state, "mapsUrl")}
+          hint="In Google Maps: find the apartment, tap Share, then Copy link. Shows the map and Get directions."
+        >
+          <input
+            id="mapsUrl"
+            name="mapsUrl"
+            type="url"
+            defaultValue={mapsUrl ?? ""}
+            placeholder="https://maps.app.goo.gl/…"
             className={inputClass}
           />
         </Field>

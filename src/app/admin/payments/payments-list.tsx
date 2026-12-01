@@ -19,7 +19,7 @@ export function PaymentsList({
 }) {
   if (payments.length === 0) return <p className="text-sm text-zinc-500">No payments yet.</p>;
   return (
-    <ul className="divide-y divide-zinc-100 rounded-card border border-zinc-200/70 bg-white shadow-card dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+    <ul className="divide-y divide-zinc-100 rounded-card ink bg-white dark:divide-zinc-800 dark:bg-zinc-900">
       {payments.map((p) => (
         <li key={p.id} className={`px-4 py-3 text-sm ${p.voidedAt ? "opacity-60" : ""}`}>
           <div className="flex items-start justify-between gap-3">

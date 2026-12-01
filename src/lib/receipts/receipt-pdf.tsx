@@ -2,7 +2,11 @@ import "server-only";
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import { pesoToWords } from "@/lib/billing/peso-words";
 import { formatDate } from "@/lib/money";
+import { RECEIPT_ART_PNG_BASE64 } from "./receipt-art";
 import type { ReceiptData } from "./receipt-data";
+
+// The hand-drawn row of rooms, in black line art (scripts/make-brand.mjs).
+const RECEIPT_ART = Buffer.from(RECEIPT_ART_PNG_BASE64, "base64");
 
 // The built-in PDF fonts have no ₱ glyph, so amounts are written "PHP 3,972.00".
 const php = (centavos: number) =>
@@ -16,7 +20,15 @@ const METHOD: Record<string, string> = {
 
 const s = StyleSheet.create({
   page: { padding: 36, fontSize: 10, fontFamily: "Helvetica", color: "#18181b" },
-  header: { borderBottom: "1.5pt solid #18181b", paddingBottom: 8, marginBottom: 12 },
+  header: {
+    borderBottom: "1.5pt solid #18181b",
+    paddingBottom: 8,
+    marginBottom: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  headerArt: { width: 96, height: 64, objectFit: "contain" },
   title: { fontSize: 18, fontFamily: "Helvetica-Bold", letterSpacing: 1 },
   subtitle: { fontSize: 12, marginTop: 2 },
   address: { fontSize: 9, color: "#52525b", marginTop: 2 },
@@ -76,9 +88,13 @@ export function ReceiptDocument({ r }: { r: ReceiptData }) {
         {r.voided && <Text style={s.void}>VOID</Text>}
 
         <View style={s.header}>
-          <Text style={s.title}>ANCOG APARTMENT</Text>
-          <Text style={s.subtitle}>Acknowledgement Receipt</Text>
-          <Text style={s.address}>{r.address}</Text>
+          <View>
+            <Text style={s.title}>ANCOG APARTMENT</Text>
+            <Text style={s.subtitle}>Acknowledgement Receipt</Text>
+            <Text style={s.address}>{r.address}</Text>
+          </View>
+          {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image has no alt */}
+          <Image style={s.headerArt} src={{ data: RECEIPT_ART, format: "png" }} />
         </View>
 
         <View style={s.metaRow}>

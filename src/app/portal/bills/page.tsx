@@ -20,10 +20,7 @@ async function Bills() {
           key={b.id}
           bill={b}
           action={
-            <Link
-              href={`/portal/pay?charge=${b.id}`}
-              className={buttonStyles({ variant: "gcash", size: "sm" })}
-            >
+            <Link href={`/portal/pay?charge=${b.id}`} className={buttonStyles({ size: "sm" })}>
               Pay with GCash
             </Link>
           }

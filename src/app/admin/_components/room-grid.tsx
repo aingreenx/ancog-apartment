@@ -65,10 +65,10 @@ export function RoomGrid({ rooms }: { rooms: RoomCard[] }) {
             type="button"
             onClick={() => setFilter(f)}
             aria-pressed={filter === f}
-            className={`min-h-9 shrink-0 rounded-full border px-3 py-1 text-sm ${
+            className={`min-h-9 shrink-0 rounded-full border-[1.5px] px-3.5 py-1 text-sm font-bold ${
               filter === f
-                ? "border-brand bg-brand text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-zinc-950"
-                : "border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                ? "border-zinc-900/85 bg-butter text-zinc-900 dark:border-zinc-600 dark:bg-emerald-900 dark:text-emerald-50"
+                : "border-zinc-900/25 text-zinc-800 hover:bg-butter/50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             }`}
           >
             {f === "all" ? "All" : ROOM_STATUS_LABEL[f]} ({counts[f] ?? 0})
@@ -85,8 +85,8 @@ export function RoomGrid({ rooms }: { rooms: RoomCard[] }) {
               key={room.number}
               className={`flex flex-col gap-3 rounded-card p-4 ${
                 room.stay
-                  ? "border border-zinc-200/70 bg-white shadow-card dark:border-zinc-800 dark:bg-zinc-900"
-                  : "border border-dashed border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950"
+                  ? "ink bg-white dark:bg-zinc-900"
+                  : "border-[1.5px] border-dashed border-zinc-900/40 bg-zinc-100/60 dark:border-zinc-700 dark:bg-zinc-950"
               }`}
             >
               <div className="flex items-start justify-between gap-2">

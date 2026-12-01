@@ -5,11 +5,10 @@ import { refresh } from "next/cache";
 import { requireUser } from "@/lib/auth/dal";
 import type { Database } from "@/lib/database.types";
 import {
-  duplicateSerials,
   isSettingsImagePath,
   normalizeMobile,
-  normalizeSerial,
   optionalText,
+  parseMapCoords,
 } from "@/lib/settings/format";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -102,42 +101,6 @@ export async function saveReceipt(_prev: SettingsResult, form: FormData): Promis
   return done("Saved. New receipts use it; receipts already issued keep their PDF.");
 }
 
-export async function saveMeterSerials(
-  _prev: SettingsResult,
-  form: FormData,
-): Promise<SettingsResult> {
-  await requireUser("admin");
-  const supabase = await createClient();
-  const { data: rooms, error: roomsError } = await supabase
-    .from("rooms")
-    .select("id, number, meter_serial");
-  if (roomsError || !rooms) return fail("Couldn't load the rooms.");
-
-  const wanted = rooms.map((r) => ({ ...r, next: normalizeSerial(form.get(`serial-${r.id}`)) }));
-  const tooLong = wanted.find((r) => r.next && r.next.length > 40);
-  if (tooLong) return fail(`Room ${tooLong.number}: use at most 40 characters.`);
-  const dupes = duplicateSerials(wanted.map((r) => r.next));
-  if (dupes.length > 0) return fail(`The same serial is on two rooms: ${dupes.join(", ")}.`);
-
-  const changed = wanted.filter((r) => r.next !== r.meter_serial);
-  // Clear first, then set, so swapping two rooms' serials doesn't hit the unique index.
-  for (const r of changed.filter((c) => c.meter_serial !== null)) {
-    const { error } = await supabase.from("rooms").update({ meter_serial: null }).eq("id", r.id);
-    if (error) return fail(`Couldn't save room ${r.number}. Please try again.`);
-  }
-  for (const r of changed.filter((c) => c.next !== null)) {
-    const { error } = await supabase.from("rooms").update({ meter_serial: r.next }).eq("id", r.id);
-    if (error) return fail(`Couldn't save room ${r.number}. Please try again.`);
-  }
-
-  refresh();
-  return done(
-    changed.length === 0
-      ? "Nothing changed."
-      : `Saved ${changed.length} room${changed.length === 1 ? "" : "s"}.`,
-  );
-}
-
 export async function saveMyName(_prev: SettingsResult, form: FormData): Promise<SettingsResult> {
   const me = await requireUser("admin");
   const name = optionalText(form.get("displayName"));
@@ -190,6 +153,19 @@ export async function changeMyPassword(
   return done("Password changed.");
 }
 
+/** Pin from a Google Maps link (already checked to be a Google Maps address). */
+async function mapPin(url: string) {
+  const direct = parseMapCoords(url);
+  if (direct) return direct;
+  try {
+    const res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(5000) });
+    const location = res.headers.get("location");
+    return location ? parseMapCoords(location) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function savePublicContact(
   _prev: SettingsResult,
   form: FormData,
@@ -208,12 +184,36 @@ export async function savePublicContact(
     return fail("Paste the page link, e.g. https://www.facebook.com/yourpage", "facebookUrl");
   }
 
+  const maps = optionalText(form.get("mapsUrl"));
+  if (
+    maps &&
+    (!/^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.[a-z.]+\/maps)\S*$/.test(
+      maps,
+    ) ||
+      maps.length > 300)
+  ) {
+    return fail("Paste the Google Maps share link, e.g. https://maps.app.goo.gl/…", "mapsUrl");
+  }
+  // The map on the public page needs the pin itself. A full Google Maps address has it;
+  // a short share link (maps.app.goo.gl) redirects to one, so follow it once.
+  const pin = maps ? await mapPin(maps) : null;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("app_settings")
-    .update({ contact_phone: phone, facebook_url: facebook })
+    .update({
+      contact_phone: phone,
+      facebook_url: facebook,
+      maps_url: maps,
+      map_lat: pin?.lat ?? null,
+      map_lng: pin?.lng ?? null,
+    })
     .eq("id", true);
   if (error) return fail("Couldn't save. Please try again.");
   refresh();
-  return done("Saved. The public page shows it within a few minutes.");
+  return done(
+    maps && !pin
+      ? "Saved. The map couldn't find the exact pin in that link, so it shows the address instead."
+      : "Saved. The public page shows it right away.",
+  );
 }

@@ -1,53 +1,17 @@
-import Link from "next/link";
-import { Logo } from "@/components/logo";
-import { Suspense } from "react";
-import { BottomNav, TopNav } from "@/components/app-nav";
+import { AppBottomNav, AppHeader } from "@/components/app-header";
 import { PORTAL_NAV } from "@/components/nav-items";
-import { NotificationBell } from "@/components/notifications";
-import { UserMenu } from "@/components/user-menu";
 
-// Phone-first shell for tenants. Like /admin, it holds no auth logic: every page calls
-// requireUser("tenant") itself.
+// Phone-first shell for tenants. The header spans the same wide container as everywhere
+// else; the page content stays narrow. Like /admin, it holds no auth logic: every page
+// calls requireUser("tenant") itself.
 export default function PortalLayout({ children }: LayoutProps<"/portal">) {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-10 border-b border-zinc-200/70 bg-zinc-50/85 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
-        <div className="mx-auto flex h-16 max-w-3xl items-center gap-4 px-4">
-          <Link
-            href="/portal"
-            aria-label="Ancog Apartment, home"
-            className="flex min-h-tap items-center"
-          >
-            <Logo />
-          </Link>
-          <nav aria-label="Main" className="hidden flex-1 md:block">
-            <Suspense fallback={null}>
-              <TopNav items={PORTAL_NAV} />
-            </Suspense>
-          </nav>
-          <div className="ml-auto flex items-center gap-1 md:ml-0">
-            <Suspense fallback={<span className="h-9 w-9" />}>
-              <NotificationBell />
-            </Suspense>
-            <Suspense
-              fallback={<span className="h-8 w-8 rounded-full bg-zinc-200 dark:bg-zinc-800" />}
-            >
-              <UserMenu />
-            </Suspense>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-24 md:pb-10">{children}</main>
-
-      <nav
-        aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden dark:border-zinc-800 dark:bg-zinc-950"
-      >
-        <Suspense fallback={null}>
-          <BottomNav items={PORTAL_NAV} />
-        </Suspense>
-      </nav>
+      <AppHeader home="/portal" nav={PORTAL_NAV} />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-8 pb-24 sm:px-6 lg:pb-10">
+        {children}
+      </main>
+      <AppBottomNav nav={PORTAL_NAV} />
     </div>
   );
 }

@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Logo } from "@/components/logo";
+import apartmentRow from "@/assets/brand/apartment-row.webp";
+import lineArtCream from "@/assets/brand/lineart-cream.png";
+import { MarkerRule, Sparkle, Swatch } from "@/components/doodles";
+import { CalendarIcon, MeterIcon, PhoneIcon } from "@/components/sketch-icons";
+import { SiteHeader } from "@/components/site-header";
 import { buttonStyles } from "@/components/ui/button";
 import { formatPeso } from "@/lib/money";
 import {
@@ -10,8 +15,10 @@ import {
   rentTiers,
   roomList,
   type PublicContact,
+  type PublicRoom,
 } from "@/lib/public/landing";
-import { Building } from "./_landing/building";
+import { HeaderHeight } from "./_landing/header-height";
+import { MobileMenu } from "./_landing/mobile-menu";
 
 export const metadata: Metadata = {
   title: { absolute: "Ancog Apartment · Rooms for rent in Salvacion, Davao del Norte" },
@@ -21,38 +28,71 @@ export const metadata: Metadata = {
 
 const container = "mx-auto w-full max-w-6xl px-4 sm:px-6";
 
-function mapsUrl(address: string) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
-}
-
 // ---- Live pieces (read when the page is opened) ---------------------------------------
 
 async function FreeRoomsLine() {
   const rooms = await getPublicRooms();
   if (!rooms) return null;
-  const free = rooms.filter((r) => r.vacant);
+  const free = rooms.filter((r) => r.vacant).length;
   const cheapest = Math.min(...rooms.map((r) => r.rent));
   return (
-    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg">
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-lg">
       <span
-        className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-base font-bold ${
-          free.length > 0
-            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-            : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+        className={`ink inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-extrabold ${
+          free > 0 ? "bg-sage text-emerald-900" : "bg-zinc-100 text-zinc-800"
         }`}
       >
-        <span
-          aria-hidden
-          className={`h-2.5 w-2.5 rounded-full ${free.length > 0 ? "bg-emerald-600" : "bg-zinc-500"}`}
-        />
-        {free.length === 0
+        {free > 0 && <Sparkle className="h-4 w-4" />}
+        {free === 0
           ? "All rooms are taken right now"
-          : `${free.length} room${free.length === 1 ? "" : "s"} free right now`}
+          : `${free} room${free === 1 ? "" : "s"} free right now`}
       </span>
-      <span className="text-zinc-600 dark:text-zinc-400">
+      <span className="font-semibold text-zinc-700 dark:text-zinc-300">
         {rooms.length} rooms, from {formatPeso(cheapest)} a month
       </span>
     </p>
+  );
+}
+
+/** One room as a little drawn door: terracotta and open for rent, or plain when taken. */
+function DoorTile({ room }: { room: PublicRoom }) {
+  return (
+    <li
+      className={`ink flex flex-col items-center gap-1.5 rounded-control px-2 pt-3 pb-2 ${
+        room.vacant ? "bg-white" : "bg-zinc-100 dark:bg-zinc-900"
+      }`}
+    >
+      <svg aria-hidden viewBox="0 0 40 56" className="h-12 w-9">
+        <rect
+          x="2"
+          y="2"
+          width="36"
+          height="52"
+          rx="3"
+          fill={room.vacant ? "var(--color-red-600)" : "var(--color-white)"}
+          stroke="var(--color-zinc-900)"
+          strokeWidth="3"
+        />
+        <rect
+          x="8"
+          y="8"
+          width="24"
+          height="40"
+          rx="2"
+          fill="none"
+          stroke="var(--color-zinc-900)"
+          strokeWidth="2"
+          opacity={room.vacant ? 0.55 : 0.35}
+        />
+        <circle cx="28" cy="30" r="2.6" fill="var(--color-zinc-900)" />
+      </svg>
+      <span className="text-lg leading-none font-extrabold tabular-nums">{room.number}</span>
+      <span
+        className={`text-xs font-extrabold ${room.vacant ? "text-emerald-800 dark:text-emerald-300" : "text-zinc-600 dark:text-zinc-400"}`}
+      >
+        {room.vacant ? "Free" : "Taken"}
+      </span>
+    </li>
   );
 }
 
@@ -60,32 +100,29 @@ async function RoomsAndRent() {
   const rooms = await getPublicRooms();
   if (!rooms) {
     return (
-      <p className="text-lg text-zinc-600 dark:text-zinc-400">
+      <p className="text-lg text-zinc-700 dark:text-zinc-300">
         Room availability can&apos;t be shown right now. Ask us directly below.
       </p>
     );
   }
   const tiers = rentTiers(rooms);
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
       <ul className="flex flex-col gap-4">
-        {tiers.map((t) => (
-          <li
-            key={t.rent}
-            className="rounded-card border border-zinc-200/70 bg-white p-6 shadow-card dark:border-zinc-800 dark:bg-zinc-900"
-          >
-            <p className="text-4xl font-extrabold tracking-tight tabular-nums">
-              {formatPeso(t.rent)}
-              <span className="text-lg font-semibold text-zinc-600 dark:text-zinc-400">
-                {" "}
-                a month
+        {tiers.map((t, i) => (
+          <li key={t.rent} className="ink rounded-card bg-white p-6 dark:bg-zinc-900">
+            <p className="text-5xl font-extrabold tracking-tight tabular-nums">
+              <span className="relative isolate">
+                <Swatch tone={i === 0 ? "butter" : "sage"} />
+                {formatPeso(t.rent)}
               </span>
+              <span className="text-lg font-bold text-zinc-700 dark:text-zinc-300"> a month</span>
             </p>
-            <p className="mt-1 text-zinc-700 dark:text-zinc-300">
+            <p className="mt-3 text-lg text-zinc-800 dark:text-zinc-200">
               Room{t.rooms.length === 1 ? "" : "s"} {roomList(t.rooms.map((r) => r.number))}
             </p>
             <p
-              className={`mt-3 font-bold ${t.free > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-zinc-600 dark:text-zinc-400"}`}
+              className={`mt-1 font-extrabold ${t.free > 0 ? "text-emerald-800 dark:text-emerald-300" : "text-zinc-600 dark:text-zinc-400"}`}
             >
               {t.free > 0 ? `${t.free} free now` : "None free now"}
             </p>
@@ -93,25 +130,16 @@ async function RoomsAndRent() {
         ))}
       </ul>
 
-      <div>
-        <h3 className="mb-3 text-lg">Which rooms are free</h3>
-        <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5 lg:grid-cols-5">
+      <div className="flex flex-col gap-4">
+        <h3 className="text-xl">Which rooms are free</h3>
+        <ul className="grid grid-cols-4 gap-2.5 sm:grid-cols-7 lg:grid-cols-5 xl:grid-cols-7">
           {rooms.map((r) => (
-            <li
-              key={r.number}
-              className={`flex aspect-square flex-col items-center justify-center rounded-control text-center ${
-                r.vacant
-                  ? "bg-emerald-700 text-white shadow-card dark:bg-emerald-400 dark:text-zinc-950"
-                  : "border border-dashed border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
-              }`}
-            >
-              <span className="text-2xl font-extrabold tabular-nums">{r.number}</span>
-              <span className="text-xs font-bold">{r.vacant ? "Free" : "Taken"}</span>
-            </li>
+            <DoorTile key={r.number} room={r} />
           ))}
         </ul>
-        <p className="mt-4 text-zinc-700 dark:text-zinc-300">
-          When you move in, you pay an advance and a deposit. The amounts are agreed with the owner.
+        <p className="text-zinc-800 dark:text-zinc-200">
+          When you move in, you pay an advance and a deposit. Usually 1 month advance and 1 month
+          deposit.
         </p>
       </div>
     </div>
@@ -120,17 +148,17 @@ async function RoomsAndRent() {
 
 function ContactButtons({ contact, layout }: { contact: PublicContact; layout: "row" | "bar" }) {
   const bar = layout === "bar";
-  const size = bar ? "flex-1" : "";
+  const grow = bar ? "flex-1" : "";
   return (
     <>
       {contact.phone && (
         <>
-          <a href={`tel:${contact.phone}`} className={`${buttonStyles()} ${size}`}>
+          <a href={`tel:${contact.phone}`} className={`${buttonStyles()} ${grow}`}>
             Call
           </a>
           <a
             href={`sms:${contact.phone}`}
-            className={`${buttonStyles({ variant: "secondary" })} ${size}`}
+            className={`${buttonStyles({ variant: "secondary" })} ${grow}`}
           >
             Text
           </a>
@@ -138,22 +166,22 @@ function ContactButtons({ contact, layout }: { contact: PublicContact; layout: "
       )}
       {(!bar || !contact.phone) && (
         <a
-          href={mapsUrl(contact.address)}
+          href={contact.mapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${buttonStyles({ variant: contact.phone ? "secondary" : "primary" })} ${size}`}
+          className={`${buttonStyles({ variant: contact.phone ? "secondary" : "primary" })} ${grow}`}
         >
           Get directions
         </a>
       )}
-      {!bar && contact.facebook && (
+      {!bar && contact.messenger && (
         <a
-          href={contact.facebook}
+          href={contact.messenger}
           target="_blank"
           rel="noopener noreferrer"
           className={buttonStyles({ variant: "secondary" })}
         >
-          Message us on Facebook
+          Messenger
         </a>
       )}
     </>
@@ -163,25 +191,43 @@ function ContactButtons({ contact, layout }: { contact: PublicContact; layout: "
 async function Visit() {
   const contact = await getPublicContact();
   return (
-    <div className="flex flex-col gap-8">
-      <p className="text-4xl leading-tight font-extrabold tracking-tight text-balance text-emerald-700 sm:text-6xl dark:text-emerald-300">
-        {contact.address}
-      </p>
-      {contact.phoneDisplay ? (
-        <p className="text-xl text-zinc-700 dark:text-zinc-300">
-          Call or text{" "}
-          <a href={`tel:${contact.phone}`} className="font-bold underline">
-            {contact.phoneDisplay}
-          </a>{" "}
-          to ask about a room or to visit.
-        </p>
-      ) : (
-        <p className="text-xl text-zinc-700 dark:text-zinc-300">
-          Drop by and ask for the owner to see a free room.
-        </p>
-      )}
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <ContactButtons contact={contact} layout="row" />
+    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="flex flex-col gap-8">
+        <h2
+          id="visit-heading"
+          className="text-4xl leading-tight font-extrabold tracking-tight text-balance sm:text-5xl"
+        >
+          <span className="relative isolate">
+            <Swatch tone="sage" />
+            {contact.address}
+          </span>
+        </h2>
+        {contact.phoneDisplay ? (
+          <p className="text-xl text-zinc-800 dark:text-zinc-200">
+            Call or text{" "}
+            <a href={`tel:${contact.phone}`} className="font-extrabold underline">
+              {contact.phoneDisplay}
+            </a>{" "}
+            to ask about a room or to visit.
+          </p>
+        ) : (
+          <p className="text-xl text-zinc-800 dark:text-zinc-200">
+            Drop by and ask for the owner to see a free room.
+          </p>
+        )}
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <ContactButtons contact={contact} layout="row" />
+        </div>
+      </div>
+      {/* Google's own map, so visitors can see exactly where the building is. */}
+      <div className="ink overflow-hidden rounded-card bg-zinc-100 dark:bg-zinc-900">
+        <iframe
+          title={`Map: Ancog Apartment, ${contact.address}`}
+          src={contact.mapEmbed}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="block aspect-[4/3] w-full border-0 lg:aspect-[5/4]"
+        />
       </div>
     </div>
   );
@@ -191,37 +237,38 @@ async function Visit() {
 async function PhoneActionBar() {
   const contact = await getPublicContact();
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-zinc-200/70 bg-zinc-50/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden dark:border-zinc-800 dark:bg-zinc-950/95">
-      <ContactButtons contact={contact} layout="bar" />
+    <div className="fixed inset-x-0 bottom-0 z-20 bg-zinc-50/95 backdrop-blur sm:hidden dark:bg-zinc-950/95">
+      <MarkerRule />
+      <div className="flex gap-2 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <ContactButtons contact={contact} layout="bar" />
+      </div>
     </div>
   );
 }
 
 // ---- Static pieces ----------------------------------------------------------------------
 
-/** A phone showing the tenant home, as live HTML (example numbers). */
+/** A phone showing the tenant screen, as live HTML (example numbers). */
 function PhonePreview() {
   return (
     <div
-      aria-label="Example of the tenant screen"
+      aria-label="Example of the tenant screen on a phone"
       role="img"
-      className="mx-auto w-full max-w-[19rem] rounded-[2.5rem] border-[10px] border-zinc-900 bg-zinc-50 p-4 shadow-raised dark:border-zinc-700"
+      className="mx-auto w-full max-w-[20.5rem] rotate-[1.5deg] rounded-[2.4rem] border-[3px] border-zinc-900 bg-zinc-50 p-4 shadow-raised"
     >
-      <div className="flex flex-col gap-3 text-left" aria-hidden>
-        <div className="flex items-center justify-between">
-          <Logo />
-        </div>
+      <div className="flex flex-col gap-3 text-left text-zinc-900" aria-hidden>
+        <div className="mx-auto h-1.5 w-16 rounded-full bg-zinc-900/80" />
         <p className="text-2xl font-extrabold">Good morning, Juana</p>
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-900">
-          <p className="text-sm font-bold">Total to pay</p>
-          <p className="text-3xl font-extrabold tabular-nums">₱945</p>
-          <span className="mt-2 inline-flex min-h-9 items-center rounded-xl bg-blue-700 px-3 text-sm font-bold text-white">
+        <div className="ink rounded-2xl bg-red-50 p-4">
+          <p className="text-sm font-extrabold text-red-800">Total to pay</p>
+          <p className="text-4xl font-extrabold tabular-nums">₱945</p>
+          <span className="ink mt-2 inline-flex min-h-9 items-center rounded-xl bg-emerald-700 px-3 text-sm font-bold text-white">
             Pay with GCash
           </span>
         </div>
-        <div className="rounded-2xl bg-white p-3 shadow-card">
-          <p className="font-bold">Electricity, Nov 14</p>
-          <p className="mt-1 rounded-lg bg-zinc-100 px-2 py-1 text-xs tabular-nums">
+        <div className="ink rounded-2xl bg-white p-3">
+          <p className="font-extrabold">Electricity, Nov 14</p>
+          <p className="mt-1 rounded-lg bg-butter/70 px-2 py-1 text-xs font-semibold whitespace-nowrap tabular-nums">
             10,838 − 10,775 = <strong>63 kWh</strong> × ₱15 = ₱945
           </p>
         </div>
@@ -232,70 +279,158 @@ function PhonePreview() {
 
 const STEPS = [
   {
+    icon: CalendarIcon,
     title: "Rent is due on your move-in day",
     body: "Moved in on the 14th? Rent is due on the 14th of every month. The app reminds you three days before.",
   },
   {
+    icon: MeterIcon,
     title: "Electricity from your own meter",
     body: "Every room has its own meter. It is read once a month and you pay only for what you used, at the rate on the electric bill.",
   },
   {
+    icon: PhoneIcon,
     title: "Pay in cash or by GCash",
     body: "Send by GCash from your phone or pay in person. Every payment gets a receipt you can open or download any time.",
   },
 ];
 
+const NAV: [href: string, label: string][] = [
+  ["#rooms", "Rooms"],
+  ["#bills", "How billing works"],
+  ["#visit", "Contact"],
+];
+
+/**
+ * Closing section on roof green: the brand block (the drawing in cream, the name, one
+ * line), then everything needed to visit or get in touch.
+ */
+async function SiteFooter() {
+  const [contact, rooms] = await Promise.all([getPublicContact(), getPublicRooms()]);
+  const free = rooms?.filter((r) => r.vacant).length ?? null;
+  const cheapest = rooms && rooms.length > 0 ? Math.min(...rooms.map((r) => r.rent)) : null;
+  const heading = "text-base font-extrabold text-emerald-100";
+  const link =
+    "inline-flex min-h-tap items-center font-bold text-white underline decoration-white/50 underline-offset-4 hover:decoration-white focus-visible:outline-white";
+
+  return (
+    <footer className="mt-0 bg-emerald-800 text-white dark:bg-emerald-950">
+      <div
+        className={`${container} grid gap-x-8 gap-y-10 pt-14 pb-10 sm:grid-cols-2 sm:pt-16 lg:grid-cols-4`}
+      >
+        <div className="flex flex-col gap-3">
+          <Image src={lineArtCream} alt="" sizes="200px" className="h-auto w-[200px] max-w-full" />
+          <div>
+            <p className="text-xl font-extrabold">Ancog Apartment</p>
+            <p className="text-emerald-50">Rooms for rent in Salvacion, Davao del Norte</p>
+          </div>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <h2 className={heading}>Find us</h2>
+          <p className="text-lg font-bold">{contact.address}</p>
+          <a href={contact.mapsUrl} target="_blank" rel="noopener noreferrer" className={link}>
+            Get directions
+          </a>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <h2 className={heading}>Contact</h2>
+          {contact.phone ? (
+            <>
+              <a href={`tel:${contact.phone}`} className={`${link} text-lg`}>
+                {contact.phoneDisplay}
+              </a>
+              <p className="text-emerald-50">Call or text to ask about a room.</p>
+            </>
+          ) : (
+            <p className="text-emerald-50">Drop by and ask for the owner.</p>
+          )}
+          {contact.facebook && (
+            <a href={contact.facebook} target="_blank" rel="noopener noreferrer" className={link}>
+              Facebook page
+            </a>
+          )}
+        </div>
+
+        {free !== null && cheapest !== null && (
+          <div className="flex flex-col gap-1.5">
+            <h2 className={heading}>Rooms</h2>
+            <p className="text-lg font-bold">
+              {free === 0
+                ? "All rooms are taken right now"
+                : `${free} room${free === 1 ? "" : "s"} free right now`}
+            </p>
+            <p className="text-emerald-50">Rooms from {formatPeso(cheapest)}/month</p>
+          </div>
+        )}
+      </div>
+
+      <div className={container}>
+        <div className="flex flex-col gap-1 border-t border-white/20 pt-6 pb-28 text-sm text-emerald-50 sm:flex-row sm:items-center sm:justify-between sm:pb-6">
+          <p>© 2026 Ancog Apartment</p>
+          <Link href="/login" className={`${link} text-sm`}>
+            Sign in
+          </Link>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
 export default function LandingPage() {
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-zinc-200/70 bg-zinc-50/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
-        <div className={`${container} flex h-16 items-center justify-between gap-4`}>
+      <SiteHeader homeHref="/" stackName>
+        <HeaderHeight />
+        <nav aria-label="Sections" className="hidden items-center gap-1 lg:flex">
+          {NAV.map(([href, label]) => (
+            <a
+              key={href}
+              href={href}
+              className="flex min-h-tap items-center rounded-full px-3 font-bold whitespace-nowrap text-zinc-800 hover:bg-butter/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            >
+              {label}
+            </a>
+          ))}
           <Link
-            href="/"
-            aria-label="Ancog Apartment, top of the page"
-            className="flex min-h-tap items-center"
+            href="/login"
+            className="flex min-h-tap items-center px-3 font-bold whitespace-nowrap text-zinc-700 underline decoration-zinc-900/30 hover:decoration-zinc-900 dark:text-zinc-300"
           >
-            <Logo />
+            Sign in
           </Link>
-          <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
-            {[
-              ["#rooms", "Rooms and rent"],
-              ["#bills", "Bills"],
-              ["#visit", "Visit"],
-            ].map(([href, label]) => (
-              <a
-                key={href}
-                href={href}
-                className="rounded-control px-3 py-2 font-semibold text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
-          <Link href="/login" className={buttonStyles({ variant: "secondary", size: "sm" })}>
-            Tenant sign in
-          </Link>
-        </div>
-      </header>
+        </nav>
+        <a
+          href="#visit"
+          className={`${buttonStyles({ variant: "accent", size: "sm" })} min-h-tap px-3 whitespace-nowrap sm:px-3.5`}
+        >
+          Ask about a room
+        </a>
+        <MobileMenu links={NAV} />
+      </SiteHeader>
 
-      <main className="flex-1 pb-24 sm:pb-0">
-        {/* Hero */}
+      <main className="flex-1">
+        {/* Hero: the drawing of the building leads. */}
         <section
-          className={`${container} landing-enter grid min-h-[calc(100svh-4rem)] items-center gap-10 py-12 lg:grid-cols-2`}
+          className={`${container} landing-enter grid items-center gap-8 pt-8 pb-14 lg:pt-10 lg:pb-16 lg:grid-cols-2 lg:gap-12`}
         >
           <div className="flex flex-col gap-6">
-            <h1 className="text-5xl leading-[1.05] font-extrabold tracking-tight sm:text-6xl">
-              Rooms for rent in Salvacion, Davao del Norte
+            <h1 className="text-5xl leading-[1.02] sm:text-6xl">
+              Rooms for rent in{" "}
+              <span className="relative isolate whitespace-nowrap">
+                <Swatch />
+                Salvacion
+              </span>
+              , Davao del Norte
             </h1>
-            <p className="max-w-xl text-xl text-zinc-700 dark:text-zinc-300">
+            <p className="max-w-xl text-xl text-zinc-800 dark:text-zinc-200">
               Ancog Apartment is a family-run building of 13 rooms. Each room has its own electric
               meter, and every bill and receipt is on your phone.
             </p>
-            <Suspense fallback={<p className="h-9" aria-hidden />}>
+            <Suspense fallback={<p className="h-[4.75rem] sm:h-10" aria-hidden />}>
               <FreeRoomsLine />
             </Suspense>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <a href="#visit" className={buttonStyles()}>
+              <a href="#visit" className={buttonStyles({ variant: "accent" })}>
                 Ask about a room
               </a>
               <a href="#rooms" className={buttonStyles({ variant: "secondary" })}>
@@ -303,32 +438,35 @@ export default function LandingPage() {
               </a>
             </div>
           </div>
-          <div className="relative">
-            <div className="rounded-card bg-emerald-50 p-4 shadow-card sm:p-8 dark:bg-emerald-950">
-              <Building className="h-auto w-full" />
-            </div>
-          </div>
+          <Image
+            src={apartmentRow}
+            alt="Drawing of Ancog Apartment: a row of rooms with a green roof and terracotta doors"
+            priority
+            placeholder="blur"
+            sizes="(min-width: 1024px) 680px, 100vw"
+            className="h-auto w-full dark:rounded-card dark:bg-zinc-50 dark:p-4"
+          />
         </section>
 
         {/* Rooms */}
         <section
           id="rooms"
           aria-labelledby="rooms-heading"
-          className="scroll-mt-16 border-t border-zinc-200/70 bg-white py-20 dark:border-zinc-800 dark:bg-zinc-900"
+          className="scroll-mt-[var(--header-h,4.25rem)] bg-zinc-100 py-20 dark:bg-zinc-900"
         >
           <div className={`${container} flex flex-col gap-10`}>
             <div className="max-w-2xl">
-              <h2 id="rooms-heading" className="text-4xl">
+              <h2 id="rooms-heading" className="text-4xl sm:text-5xl">
                 Rooms and monthly rent
               </h2>
-              <p className="mt-3 text-lg text-zinc-700 dark:text-zinc-300">
-                Two rent levels, shown as they are today. Electricity is billed separately from your
-                room&apos;s meter.
+              <p className="mt-3 text-lg text-zinc-800 dark:text-zinc-200">
+                Rent depends on the room. Electricity is billed separately, from each room&apos;s
+                own meter.
               </p>
             </div>
             <Suspense
               fallback={
-                <div className="h-72 animate-pulse rounded-card bg-zinc-100 dark:bg-zinc-800" />
+                <div className="h-72 animate-pulse rounded-card bg-zinc-200/60 dark:bg-zinc-800" />
               }
             >
               <RoomsAndRent />
@@ -337,24 +475,23 @@ export default function LandingPage() {
         </section>
 
         {/* Bills */}
-        <section id="bills" aria-labelledby="bills-heading" className="scroll-mt-16 py-20">
-          <div className={`${container} grid items-center gap-12 lg:grid-cols-2`}>
+        <section
+          id="bills"
+          aria-labelledby="bills-heading"
+          className="scroll-mt-[var(--header-h,4.25rem)] py-20"
+        >
+          <div className={`${container} grid items-center gap-14 lg:grid-cols-2`}>
             <div className="flex flex-col gap-8">
-              <h2 id="bills-heading" className="text-4xl">
+              <h2 id="bills-heading" className="text-4xl sm:text-5xl">
                 How rent and electricity bills work
               </h2>
-              <ol className="flex flex-col gap-6">
-                {STEPS.map((s, i) => (
+              <ol className="flex flex-col gap-7">
+                {STEPS.map((s) => (
                   <li key={s.title} className="flex gap-4">
-                    <span
-                      aria-hidden
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-lg font-extrabold text-red-800 dark:bg-red-950 dark:text-red-300"
-                    >
-                      {i + 1}
-                    </span>
+                    <s.icon className="h-12 w-12 shrink-0" />
                     <div>
                       <h3 className="text-xl">{s.title}</h3>
-                      <p className="mt-1 text-lg text-zinc-700 dark:text-zinc-300">{s.body}</p>
+                      <p className="mt-1 text-lg text-zinc-800 dark:text-zinc-200">{s.body}</p>
                     </div>
                   </li>
                 ))}
@@ -368,12 +505,9 @@ export default function LandingPage() {
         <section
           id="visit"
           aria-labelledby="visit-heading"
-          className="scroll-mt-16 border-t border-zinc-200/70 bg-white py-20 dark:border-zinc-800 dark:bg-zinc-900"
+          className="scroll-mt-[var(--header-h,4.25rem)] bg-zinc-100 py-20 dark:bg-zinc-900"
         >
           <div className={`${container} flex flex-col gap-6`}>
-            <h2 id="visit-heading" className="text-2xl text-red-700 dark:text-red-400">
-              Visit Ancog Apartment
-            </h2>
             <Suspense fallback={<p className="h-40" aria-hidden />}>
               <Visit />
             </Suspense>
@@ -381,19 +515,9 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-zinc-200/70 py-8 dark:border-zinc-800">
-        <div
-          className={`${container} flex flex-col gap-3 text-sm text-zinc-600 sm:flex-row sm:items-center sm:justify-between dark:text-zinc-400`}
-        >
-          <p>Ancog Apartment · Salvacion, Davao del Norte</p>
-          <Link
-            href="/login"
-            className="inline-flex min-h-tap items-center font-semibold underline"
-          >
-            Tenant and admin sign in
-          </Link>
-        </div>
-      </footer>
+      <Suspense fallback={<div className="h-64 bg-emerald-800" aria-hidden />}>
+        <SiteFooter />
+      </Suspense>
 
       <Suspense fallback={null}>
         <PhoneActionBar />

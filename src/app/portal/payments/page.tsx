@@ -38,7 +38,7 @@ async function Payments() {
         return (
           <li
             key={p.id}
-            className="flex flex-col gap-2 rounded-card border border-zinc-200/70 bg-white shadow-card p-4 dark:border-zinc-800 dark:bg-zinc-900"
+            className="flex flex-col gap-2 rounded-card ink bg-white p-4 dark:bg-zinc-900"
           >
             <div className="flex items-start justify-between gap-3">
               <div>

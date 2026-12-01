@@ -19,16 +19,16 @@ export default function LoginPage(props: PageProps<"/login">) {
   return (
     <>
       <div>
-        <h1 className="text-2xl">Welcome back</h1>
-        <p className="text-zinc-600 dark:text-zinc-400">
-          Sign in to see your bills, payments and receipts.
+        <h1 className="text-3xl">Sign in</h1>
+        <p className="mt-1 text-zinc-700 dark:text-zinc-300">
+          For tenants and the owner. See your bills, payments and receipts.
         </p>
       </div>
       <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
         <Login searchParams={props.searchParams} />
       </Suspense>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Forgot your password? Ask the apartment admin to give you a new one.
+        Forgot your password? Ask the owner to give you a new one.
       </p>
     </>
   );

@@ -147,7 +147,7 @@ export function MoveOutForm(props: {
 
       <section
         aria-live="polite"
-        className="rounded-card border border-zinc-200 bg-zinc-50 p-4 text-sm dark:border-zinc-800 dark:bg-zinc-950"
+        className="rounded-card ink-soft bg-zinc-50 p-4 text-sm dark:bg-zinc-950"
       >
         <h2 className="mb-2 font-semibold">Settlement preview</h2>
         <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/dal";
 import { formatDate, formatPeso } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
+import { getUnpaidCharges } from "@/lib/admin/payments";
 import { ReviewForms } from "./review-forms";
 
 export const metadata: Metadata = { title: "Payments to review" };
@@ -14,7 +15,7 @@ async function Queue() {
   const { data, error } = await supabase
     .from("payments")
     .select(
-      "id, tenancy_id, paid_on, amount_centavos, method, reference_no, proof_path, created_at, for_charge:charges!payments_for_charge_id_fkey(description), tenancy:tenancies(room:rooms(number), tenant:tenants(first_name, last_name))",
+      "id, tenancy_id, paid_on, amount_centavos, method, reference_no, proof_path, created_at, for_charge_id, for_charge:charges!payments_for_charge_id_fkey(description), tenancy:tenancies(room:rooms(number), tenant:tenants(first_name, last_name))",
     )
     .eq("status", "pending_review")
     .is("voided_at", null)
@@ -37,6 +38,12 @@ async function Queue() {
     for (const s of signed ?? []) if (s.path && s.signedUrl) proofs.set(s.path, s.signedUrl);
   }
 
+  // Each tenant's unpaid bills (oldest first), for the "Use this ₱… for" choices.
+  const stays = [...new Set(data.map((p) => p.tenancy_id))];
+  const unpaid = new Map(
+    await Promise.all(stays.map(async (id) => [id, await getUnpaidCharges(id)] as const)),
+  );
+
   return (
     <ul className="flex flex-col gap-4">
       {data.map((p) => {
@@ -45,7 +52,7 @@ async function Queue() {
         return (
           <li
             key={p.id}
-            className="flex flex-col gap-4 rounded-card border border-zinc-200/70 bg-white shadow-card p-4 sm:flex-row dark:border-zinc-800 dark:bg-zinc-900"
+            className="flex flex-col gap-4 rounded-card ink bg-white p-4 sm:flex-row dark:bg-zinc-900"
           >
             {proof ? (
               <a href={proof} target="_blank" rel="noreferrer" className="shrink-0">
@@ -84,7 +91,19 @@ async function Queue() {
                   Check this reference number in the GCash app first.
                 </p>
               </div>
-              <ReviewForms paymentId={p.id} hasChosenBill={Boolean(p.for_charge)} />
+              <ReviewForms
+                paymentId={p.id}
+                amount={p.amount_centavos}
+                tenantName={tenant?.first_name ?? "The tenant"}
+                bills={(unpaid.get(p.tenancy_id) ?? []).map((c) => ({
+                  id: c.id,
+                  type: c.type,
+                  description: c.description,
+                  dueDate: c.dueDate,
+                  owed: c.owed,
+                }))}
+                chosenBillId={p.for_charge_id}
+              />
             </div>
           </li>
         );

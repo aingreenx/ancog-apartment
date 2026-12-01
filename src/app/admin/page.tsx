@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "@/components/app-nav";
+import { Sparkle, Swatch } from "@/components/doodles";
 import { InstallPrompt } from "@/components/install-prompt";
 import { ICONS } from "@/components/nav-items";
 import { Badge } from "@/components/ui/badge";
@@ -38,15 +39,36 @@ function QuickActions() {
   );
 }
 
-/** One labelled bar: collected out of expected, with the numbers spelled out. */
-function Progress({ label, done, total }: { label: string; done: number; total: number }) {
-  const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+/**
+ * One labelled bar: collected out of billed this month, with the numbers spelled out.
+ * Early in the month there may be no bills yet; then it says so and what comes next.
+ */
+function Progress({
+  label,
+  done,
+  total,
+  empty,
+}: {
+  label: string;
+  done: number;
+  total: number;
+  empty: string;
+}) {
+  if (total === 0) {
+    return (
+      <div className="flex flex-col gap-0.5 text-sm">
+        <span className="font-semibold">{label}</span>
+        <span className="text-zinc-600 dark:text-zinc-400">{empty}</span>
+      </div>
+    );
+  }
+  const pct = Math.min(100, Math.round((done / total) * 100));
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2 text-sm">
         <span className="font-semibold">{label}</span>
         <span className="text-zinc-600 tabular-nums dark:text-zinc-400">
-          {total > 0 ? `${formatPeso(done)} of ${formatPeso(total)}` : "Nothing billed yet"}
+          {formatPeso(done)} of {formatPeso(total)} collected
         </span>
       </div>
       <div
@@ -55,10 +77,10 @@ function Progress({ label, done, total }: { label: string; done: number; total: 
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        className="h-2.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"
+        className="ink h-3.5 overflow-hidden rounded-full bg-white dark:bg-zinc-800"
       >
         <div
-          className="h-full rounded-full bg-emerald-600 dark:bg-emerald-400"
+          className="h-full rounded-full bg-sage dark:bg-emerald-600"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -66,17 +88,25 @@ function Progress({ label, done, total }: { label: string; done: number; total: 
   );
 }
 
+const shortDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", timeZone: "UTC" }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
+
 function ThisMonth({ data, month }: { data: DashboardData; month: string }) {
   const vacant = data.rooms.length - data.occupied;
   const overdueRooms = data.rooms.filter((r) => r.status === "overdue").length;
   return (
     <section aria-labelledby="month-heading" className={`${cardStyles} flex flex-col gap-5 p-5`}>
       <div>
-        <h2 id="month-heading" className="text-base font-bold text-zinc-600 dark:text-zinc-400">
+        <h2 id="month-heading" className="text-lg text-zinc-700 dark:text-zinc-300">
           Still to collect
         </h2>
-        <p className="text-4xl font-extrabold tracking-tight tabular-nums">
-          {formatPeso(data.totals.totalUnpaid)}
+        <p className="mt-1 text-5xl font-extrabold tracking-tight tabular-nums">
+          <span className="relative isolate">
+            <Swatch />
+            {formatPeso(data.totals.totalUnpaid)}
+          </span>
         </p>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
           {overdueRooms > 0 ? (
@@ -95,11 +125,21 @@ function ThisMonth({ data, month }: { data: DashboardData; month: string }) {
           label={`Rent, ${month}`}
           done={data.totals.rentCollected}
           total={data.totals.rentExpected}
+          empty={
+            data.nextRentBill
+              ? `No ${month} rent bills yet. Next rent bill: ${
+                  data.nextRentBill.date === data.today
+                    ? "today"
+                    : shortDate(data.nextRentBill.date)
+                } (Room ${data.nextRentBill.room}).`
+              : `No ${month} rent bills yet.`
+          }
         />
         <Progress
           label={`Electricity, ${month}`}
           done={data.totals.electricityCollected}
           total={data.totals.electricityBilled}
+          empty={`No ${month} electricity bills yet. They're made when you record a meter reading.`}
         />
       </div>
     </section>
@@ -163,16 +203,16 @@ function NeedsAttention({ data }: { data: DashboardData }) {
       </h2>
       {tasks.length === 0 ? (
         <p className="mt-3 flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
-          <Icon d={ICONS.check} className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+          <Sparkle className="h-6 w-6" />
           All caught up. Nothing needs you today.
         </p>
       ) : (
-        <ul className="mt-2 divide-y divide-zinc-100 dark:divide-zinc-800">
+        <ul className="mt-2 divide-y-[1.5px] divide-dashed divide-zinc-300 dark:divide-zinc-800">
           {tasks.map((t) => (
             <li key={t.key}>
               <Link
                 href={t.href}
-                className="-mx-2 flex min-h-tap items-center gap-3 rounded-control px-2 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
+                className="-mx-2 flex min-h-tap items-center gap-3 rounded-control px-2 py-3 hover:bg-butter/40 dark:hover:bg-zinc-800/60"
               >
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

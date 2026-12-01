@@ -44,7 +44,7 @@ export function Modal({
         // A click on the <dialog> itself (not its content) is a click on the backdrop.
         if (e.target === e.currentTarget) onClose();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-card bg-white p-0 text-left text-zinc-900 shadow-xl backdrop:bg-zinc-950/50 dark:bg-zinc-900 dark:text-zinc-100"
+      className="m-auto w-[calc(100%-2rem)] max-w-md ink rounded-card bg-white p-0 text-left text-zinc-900 shadow-raised backdrop:bg-zinc-950/50 dark:bg-zinc-900 dark:text-zinc-100"
     >
       <div className="flex flex-col gap-4 p-5">
         <div>

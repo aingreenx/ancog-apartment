@@ -8,7 +8,13 @@ import { getTenantDetail } from "@/lib/admin/tenants";
 import { formatDate, formatPeso, todayInManila } from "@/lib/money";
 import { PaymentsList } from "../../payments/payments-list";
 import { removeOccupant } from "./actions";
-import { ChargeForm, OccupantForm, ProfileForm, ResetPasswordForm } from "./tenant-forms";
+import {
+  ChargeForm,
+  MeterSerialForm,
+  OccupantForm,
+  ProfileForm,
+  ResetPasswordForm,
+} from "./tenant-forms";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 
 export const metadata: Metadata = { title: "Tenant" };
@@ -38,7 +44,7 @@ function Card({
   actions?: React.ReactNode;
 }) {
   return (
-    <section className="rounded-card border border-zinc-200/70 bg-white shadow-card p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <section className="rounded-card ink bg-white p-4 dark:bg-zinc-900">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{title}</h2>
         {actions}
@@ -122,10 +128,7 @@ async function Tenant({ params }: { params: Promise<{ tenancyId: string }> }) {
             `of ${formatPeso(stay.deposit_required_centavos)} required`,
           ],
         ].map(([label, value, sub]) => (
-          <div
-            key={label}
-            className="rounded-card border border-zinc-200/70 bg-white shadow-card p-4 dark:border-zinc-800 dark:bg-zinc-900"
-          >
+          <div key={label} className="rounded-card ink bg-white p-4 dark:bg-zinc-900">
             <p className="text-xs font-medium tracking-wide text-zinc-500 uppercase">{label}</p>
             <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
             <p className="text-sm text-zinc-500">{sub}</p>
@@ -244,6 +247,12 @@ async function Tenant({ params }: { params: Promise<{ tenancyId: string }> }) {
         </p>
       </Card>
 
+      {stay.room && (
+        <Card title={`Room ${stay.room.number}`}>
+          <MeterSerialForm roomId={stay.room.id} serial={stay.room.meter_serial} />
+        </Card>
+      )}
+
       <Card title="Other occupants">
         {stay.tenancy_occupants.length > 0 && (
           <ul className="mb-3 divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
@@ -280,7 +289,11 @@ async function Tenant({ params }: { params: Promise<{ tenancyId: string }> }) {
                 </span>
               )}
             </p>
-            <ResetPasswordForm profileId={tenant.profile.id} username={tenant.profile.username} />
+            <ResetPasswordForm
+              profileId={tenant.profile.id}
+              username={tenant.profile.username}
+              buttonClassName="self-start"
+            />
           </div>
         ) : (
           <p className="text-sm text-zinc-500">No login account.</p>

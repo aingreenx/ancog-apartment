@@ -37,10 +37,7 @@ async function Rates() {
 
   return (
     <>
-      <section
-        aria-live="polite"
-        className="rounded-card border border-zinc-200/70 bg-white shadow-card p-4 dark:border-zinc-800 dark:bg-zinc-900"
-      >
+      <section aria-live="polite" className="rounded-card ink bg-white p-4 dark:bg-zinc-900">
         {current ? (
           <p>
             A reading entered today ({formatDate(today)}) uses{" "}
@@ -54,7 +51,7 @@ async function Rates() {
         )}
       </section>
 
-      <section className="rounded-card border border-zinc-200/70 bg-white shadow-card p-4 dark:border-zinc-800 dark:bg-zinc-900">
+      <section className="rounded-card ink bg-white p-4 dark:bg-zinc-900">
         <h2 className="mb-3 font-semibold">Add a rate</h2>
         <AddRateForm today={today} />
         <p className="mt-3 text-xs text-zinc-500">

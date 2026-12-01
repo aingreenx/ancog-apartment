@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { todayInManila } from "@/lib/money";
+import { nextDueDate } from "@/lib/portal/due";
 import { dueDateThisMonth, roomStatus, type RoomStatus } from "./room-status";
 
 export interface RoomCard {
@@ -30,6 +31,8 @@ export interface DashboardData {
     electricityCollected: number;
     totalUnpaid: number;
   };
+  /** The next rent bill the daily job will create (none yet this month for that stay). */
+  nextRentBill: { date: string; room: number } | null;
   readingsDue: { tenancyId: string; room: number; tenantName: string; dueDate: string }[];
   lastJobRun: {
     runDate: string;
@@ -87,7 +90,7 @@ export async function getDashboard(): Promise<DashboardData> {
       .eq("status", "active"),
     supabase
       .from("charge_balances")
-      .select("type, amount_centavos, paid_centavos")
+      .select("tenancy_id, type, amount_centavos, paid_centavos")
       .in("type", ["rent", "electricity"])
       .neq("status", "void")
       .gte("due_date", monthStart)
@@ -159,8 +162,27 @@ export async function getDashboard(): Promise<DashboardData> {
     key: "amount_centavos" | "paid_centavos",
   ) => rows.filter((r) => r.type === type).reduce((s, r) => s + (r[key] ?? 0), 0);
 
+  // Next rent bill: each stay's due date this month if its bill isn't there yet,
+  // otherwise next month's.
+  const roomNumber = new Map(rooms.map((r) => [r.id, r.number]));
+  const billedThisMonth = new Set(
+    monthCharges.filter((c) => c.type === "rent").map((c) => c.tenancy_id),
+  );
+  const nextRentBill =
+    stays
+      .map((s) => {
+        const thisMonth = dueDateThisMonth(today, s.due_day);
+        const date =
+          thisMonth >= today && !billedThisMonth.has(s.id)
+            ? thisMonth
+            : nextDueDate(nextMonthStart, s.due_day);
+        return { date, room: roomNumber.get(s.room_id) ?? 0 };
+      })
+      .sort((a, b) => a.date.localeCompare(b.date) || a.room - b.room)[0] ?? null;
+
   return {
     today,
+    nextRentBill,
     rooms: cards,
     occupied: stays.length,
     totals: {

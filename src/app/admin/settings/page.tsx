@@ -8,7 +8,6 @@ import { ResetPasswordForm } from "../tenants/[tenancyId]/tenant-forms";
 import {
   ChangePasswordForm,
   GcashForm,
-  MeterSerialsForm,
   MyNameForm,
   PublicContactForm,
   ReceiptForm,
@@ -20,18 +19,18 @@ export const metadata: Metadata = { title: "Settings" };
 async function Settings() {
   const me = await requireUser("admin");
   const supabase = await createClient();
-  const [settings, rooms, tenants] = await Promise.all([
+  const [settings, tenants, auth] = await Promise.all([
     supabase.from("app_settings").select("*").single(),
-    supabase.from("rooms").select("id, number, meter_serial").order("number"),
     supabase
       .from("tenants")
       .select(
         "id, first_name, last_name, profile:profiles(id, username, must_change_password), tenancies(room:rooms(number), status, start_date)",
       )
       .not("profile_id", "is", null),
+    supabase.auth.getUser(),
   ]);
+  const email = auth.data.user?.email ?? null;
   if (settings.error) throw new Error(`Couldn't load settings: ${settings.error.message}`);
-  if (rooms.error) throw new Error(`Couldn't load rooms: ${rooms.error.message}`);
   if (tenants.error) throw new Error(`Couldn't load tenants: ${tenants.error.message}`);
 
   const s = settings.data;
@@ -71,14 +70,6 @@ async function Settings() {
       </Card>
 
       <Card
-        id="meters"
-        title="Room meter serial numbers"
-        description="The serial printed on each room's electric meter, to match photos and readings."
-      >
-        <MeterSerialsForm rooms={rooms.data} />
-      </Card>
-
-      <Card
         id="public"
         title="Public page"
         description="How people asking about a room can reach you, on the page anyone can open."
@@ -86,10 +77,15 @@ async function Settings() {
         <PublicContactForm
           phone={s.contact_phone ? formatMobile(s.contact_phone) : null}
           facebook={s.facebook_url}
+          mapsUrl={s.maps_url}
         />
       </Card>
 
-      <Card id="account" title="Your account" description={`Signed in as ${me.username}.`}>
+      <Card
+        id="account"
+        title="Your account"
+        description={`Signed in as ${me.displayName}${email ? ` (${email})` : ""}`}
+      >
         <MyNameForm displayName={me.displayName} />
         <hr className="border-zinc-200 dark:border-zinc-800" />
         <h3 className="text-sm font-semibold">Change password</h3>
@@ -106,9 +102,11 @@ async function Settings() {
         ) : (
           <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {logins.map((t) => (
+              // Two columns: who, and the Reset button (always in the same place);
+              // the form or the new password spans the full width below.
               <li
                 key={t.id}
-                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 py-3"
               >
                 <span className="text-sm">
                   <span className="font-medium">{t.name}</span>
@@ -119,7 +117,11 @@ async function Settings() {
                     {t.profile.must_change_password && " · temporary password"}
                   </span>
                 </span>
-                <ResetPasswordForm profileId={t.profile.id} username={t.profile.username} />
+                <ResetPasswordForm
+                  profileId={t.profile.id}
+                  username={t.profile.username}
+                  panelClassName="col-span-2"
+                />
               </li>
             ))}
           </ul>
