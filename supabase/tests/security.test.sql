@@ -35,7 +35,7 @@ insert into public.tenancy_occupants (tenancy_id, name) values ('d0000000-0000-0
 insert into public.notifications (profile_id, type, title) values ('a0000000-0000-0000-0000-00000000000b', 'test', 'For B');
 insert into public.push_subscriptions (id, profile_id, endpoint, keys)
 values ('f1000000-0000-0000-0000-00000000000b', 'a0000000-0000-0000-0000-00000000000b',
-        'https://push.example/b', '{"p256dh":"x","auth":"y"}');
+        'https://fcm.googleapis.com/fcm/send/b', '{"p256dh":"x","auth":"y"}');
 insert into storage.objects (bucket_id, name) values
   ('meter-photos', 'd0000000-0000-0000-0000-00000000000b/feb.jpg'),
   ('payment-proofs', 'd0000000-0000-0000-0000-00000000000b/gcash.jpg'),
@@ -130,7 +130,7 @@ select throws_ok($$
 $$, '42501', null, 'A cannot create notifications for B');
 select throws_ok($$
   insert into public.push_subscriptions (profile_id, endpoint, keys)
-  values ('a0000000-0000-0000-0000-00000000000b', 'https://push.example/evil', '{}')
+  values ('a0000000-0000-0000-0000-00000000000b', 'https://fcm.googleapis.com/fcm/send/evil', '{}')
 $$, '42501', null, 'A cannot subscribe B''s account to pushes');
 select throws_ok($$ insert into storage.objects (bucket_id, name) values ('payment-proofs', 'd0000000-0000-0000-0000-00000000000b/x.jpg') $$,
   '42501', null, 'A cannot upload into B''s folder');

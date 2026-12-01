@@ -21,7 +21,9 @@
     "import:notebook": "tsx --env-file=.env.local scripts/import-notebook.ts",
     "remote:setup-rooms": "tsx --env-file=.env.remote scripts/setup-rooms.ts",
     "remote:create-admin": "tsx --env-file=.env.remote scripts/create-admin.ts",
-    "remote:import-notebook": "tsx --env-file=.env.remote scripts/import-notebook.ts"
+    "remote:import-notebook": "tsx --env-file=.env.remote scripts/import-notebook.ts",
+    "demo:seed": "node --env-file=.env.demo scripts/seed-demo.mjs",
+    "demo:reset": "node --env-file=.env.demo scripts/reset-demo.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "4.9.0",
@@ -45,6 +47,7 @@
     "esbuild": "0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "pg": "8.23.1",
     "prettier": "^3.10.1",
     "supabase": "^3.4.0",
     "tailwindcss": "4.3.3",
@@ -54,7 +57,7 @@
   },
   "overrides": {
     "@serwist/build": {
-      "glob": "14.0.4",
+      "glob": "14.0.6",
       "zod": "4.6.7"
     },
     "@serwist/turbopack": {

@@ -114,7 +114,8 @@ select throws_ok(
 -- Confirming own payment / changing own role silently affects no rows.
 update public.payments set status = 'confirmed' where id = 'e0000000-0000-0000-0000-00000000000a';
 update public.profiles set role = 'admin' where id = 'a0000000-0000-0000-0000-00000000000a';
-select lives_ok($$select public.mark_password_changed()$$, 'tenant can clear own must_change_password');
+select throws_ok($$select public.mark_password_changed()$$, '42501', null,
+  'tenant cannot clear own must_change_password without changing the password');
 select throws_ok(
   $$update public.notifications set title = 'hacked' where id = 'f0000000-0000-0000-0000-00000000000a'$$,
   '42501', null, 'tenant can only change read_at on notifications');
@@ -134,7 +135,7 @@ select is(
   'tenant', 'tenant cannot make themselves admin');
 select is(
   (select must_change_password from public.profiles where id = 'a0000000-0000-0000-0000-00000000000a'),
-  false, 'mark_password_changed cleared the flag');
+  true, 'must_change_password is still set');
 
 -- ---------------------------------------------------------------------------
 -- Anon: nothing

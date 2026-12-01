@@ -60,9 +60,8 @@ export async function changePassword(_prev: FormState, formData: FormData): Prom
     };
   }
 
-  const { error: flagError } = await supabase.rpc("mark_password_changed");
-  if (flagError) return { error: "Password changed, but please try again to continue." };
-
+  // must_change_password is cleared by the database when the password itself changes
+  // (trigger on auth.users), so it can't be cleared without a real change.
   redirect(homeFor(user.role));
 }
 

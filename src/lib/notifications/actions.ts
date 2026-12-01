@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { getSessionUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
+import { isPushServiceEndpoint } from "./push-endpoint";
 
 async function signedIn() {
   const user = await getSessionUser();
@@ -41,7 +42,8 @@ export async function savePushSubscription(sub: {
   keys: { p256dh: string; auth: string };
 }): Promise<{ ok: boolean }> {
   const user = await signedIn();
-  if (!/^https:\/\//.test(sub.endpoint) || !sub.keys?.p256dh || !sub.keys?.auth)
+  // Only real browser push services: the server POSTs to this URL later.
+  if (!isPushServiceEndpoint(sub?.endpoint) || !sub.keys?.p256dh || !sub.keys?.auth)
     return { ok: false };
   const supabase = await createClient();
   // One row per device (endpoint). Re-subscribing replaces the old row.
