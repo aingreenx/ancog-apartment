@@ -1,10 +1,9 @@
 "use server";
 
-import { randomInt } from "node:crypto";
 import { refresh } from "next/cache";
 import { requireUser } from "@/lib/auth/dal";
-import { generateTempPassword } from "@/lib/admin/move-in";
 import { parsePesos } from "@/lib/money";
+import { normalizeSerial } from "@/lib/settings/format";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -103,19 +102,43 @@ export async function addCharge(_prev: FormResult, form: FormData): Promise<Form
   return { status: "done", message: "Charge added." };
 }
 
-/** New temporary password; the tenant must change it on next login. */
+/** Temporary password chosen by the admin; the tenant must change it at next sign-in. */
 export async function resetPassword(_prev: FormResult, form: FormData): Promise<FormResult> {
   // Admins only, checked BEFORE the service-role key is used.
   await requireUser("admin");
   const profileId = String(form.get("profileId") ?? "");
+  const password = String(form.get("password") ?? "");
   if (!profileId) return { status: "error", error: "This tenant has no login." };
+  if (password.length < 8) return { status: "error", error: "Use at least 8 characters." };
+  if (password.length > 72) return { status: "error", error: "Use at most 72 characters." };
 
-  const password = generateTempPassword(randomInt);
   const { error } = await createServiceClient().auth.admin.updateUserById(profileId, { password });
-  if (error) return { status: "error", error: "Couldn't reset the password." };
+  if (error) return { status: "error", error: "Couldn't set the password. Please try again." };
 
   const supabase = await createClient();
   await supabase.from("profiles").update({ must_change_password: true }).eq("id", profileId);
   refresh();
-  return { status: "done", message: password };
+  return { status: "done", message: password, key: Date.now() };
+}
+
+/** The serial printed on the room's electric meter (optional, for matching photos). */
+export async function updateMeterSerial(_prev: FormResult, form: FormData): Promise<FormResult> {
+  await requireUser("admin");
+  const roomId = String(form.get("roomId") ?? "");
+  const serial = normalizeSerial(form.get("meterSerial"));
+  if (serial && serial.length > 40) return { status: "error", error: "Use at most 40 characters." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("rooms").update({ meter_serial: serial }).eq("id", roomId);
+  if (error) {
+    return {
+      status: "error",
+      error:
+        error.code === "23505"
+          ? "Another room already has this serial."
+          : "Couldn't save. Please try again.",
+    };
+  }
+  refresh();
+  return { status: "done", message: serial ? "Meter serial saved." : "Meter serial removed." };
 }

@@ -5,10 +5,8 @@ import { refresh } from "next/cache";
 import { requireUser } from "@/lib/auth/dal";
 import type { Database } from "@/lib/database.types";
 import {
-  duplicateSerials,
   isSettingsImagePath,
   normalizeMobile,
-  normalizeSerial,
   optionalText,
   parseMapCoords,
 } from "@/lib/settings/format";
@@ -101,42 +99,6 @@ export async function saveReceipt(_prev: SettingsResult, form: FormData): Promis
 
   refresh();
   return done("Saved. New receipts use it; receipts already issued keep their PDF.");
-}
-
-export async function saveMeterSerials(
-  _prev: SettingsResult,
-  form: FormData,
-): Promise<SettingsResult> {
-  await requireUser("admin");
-  const supabase = await createClient();
-  const { data: rooms, error: roomsError } = await supabase
-    .from("rooms")
-    .select("id, number, meter_serial");
-  if (roomsError || !rooms) return fail("Couldn't load the rooms.");
-
-  const wanted = rooms.map((r) => ({ ...r, next: normalizeSerial(form.get(`serial-${r.id}`)) }));
-  const tooLong = wanted.find((r) => r.next && r.next.length > 40);
-  if (tooLong) return fail(`Room ${tooLong.number}: use at most 40 characters.`);
-  const dupes = duplicateSerials(wanted.map((r) => r.next));
-  if (dupes.length > 0) return fail(`The same serial is on two rooms: ${dupes.join(", ")}.`);
-
-  const changed = wanted.filter((r) => r.next !== r.meter_serial);
-  // Clear first, then set, so swapping two rooms' serials doesn't hit the unique index.
-  for (const r of changed.filter((c) => c.meter_serial !== null)) {
-    const { error } = await supabase.from("rooms").update({ meter_serial: null }).eq("id", r.id);
-    if (error) return fail(`Couldn't save room ${r.number}. Please try again.`);
-  }
-  for (const r of changed.filter((c) => c.next !== null)) {
-    const { error } = await supabase.from("rooms").update({ meter_serial: r.next }).eq("id", r.id);
-    if (error) return fail(`Couldn't save room ${r.number}. Please try again.`);
-  }
-
-  refresh();
-  return done(
-    changed.length === 0
-      ? "Nothing changed."
-      : `Saved ${changed.length} room${changed.length === 1 ? "" : "s"}.`,
-  );
 }
 
 export async function saveMyName(_prev: SettingsResult, form: FormData): Promise<SettingsResult> {

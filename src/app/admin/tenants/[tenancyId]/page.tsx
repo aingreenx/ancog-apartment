@@ -8,7 +8,13 @@ import { getTenantDetail } from "@/lib/admin/tenants";
 import { formatDate, formatPeso, todayInManila } from "@/lib/money";
 import { PaymentsList } from "../../payments/payments-list";
 import { removeOccupant } from "./actions";
-import { ChargeForm, OccupantForm, ProfileForm, ResetPasswordForm } from "./tenant-forms";
+import {
+  ChargeForm,
+  MeterSerialForm,
+  OccupantForm,
+  ProfileForm,
+  ResetPasswordForm,
+} from "./tenant-forms";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 
 export const metadata: Metadata = { title: "Tenant" };
@@ -241,6 +247,12 @@ async function Tenant({ params }: { params: Promise<{ tenancyId: string }> }) {
         </p>
       </Card>
 
+      {stay.room && (
+        <Card title={`Room ${stay.room.number}`}>
+          <MeterSerialForm roomId={stay.room.id} serial={stay.room.meter_serial} />
+        </Card>
+      )}
+
       <Card title="Other occupants">
         {stay.tenancy_occupants.length > 0 && (
           <ul className="mb-3 divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
@@ -277,7 +289,11 @@ async function Tenant({ params }: { params: Promise<{ tenancyId: string }> }) {
                 </span>
               )}
             </p>
-            <ResetPasswordForm profileId={tenant.profile.id} username={tenant.profile.username} />
+            <ResetPasswordForm
+              profileId={tenant.profile.id}
+              username={tenant.profile.username}
+              buttonClassName="self-start"
+            />
           </div>
         ) : (
           <p className="text-sm text-zinc-500">No login account.</p>

@@ -1,8 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { generateTempPassword } from "@/lib/admin/move-in";
 import { Field, buttonClass, inputClass, secondaryButtonClass } from "@/components/form";
-import { addCharge, addOccupant, resetPassword, updateProfile, type FormResult } from "./actions";
+import {
+  addCharge,
+  addOccupant,
+  resetPassword,
+  updateMeterSerial,
+  updateProfile,
+  type FormResult,
+} from "./actions";
 
 function Message({ state }: { state: FormResult }) {
   if (state.status === "error") {
@@ -196,29 +204,184 @@ export function ChargeForm({ tenancyId, today }: { tenancyId: string; today: str
   );
 }
 
+const randomInt = (max: number) => crypto.getRandomValues(new Uint32Array(1))[0] % max;
+
+/**
+ * "Reset password" opens an inline form: a suggested temporary password (editable),
+ * New suggestion, Show/Hide, then "Set temporary password". After saving, the password
+ * is shown once with a Copy button. Renders the button and the panel as two siblings so
+ * a list can keep the buttons in one column and the panel full width below the row.
+ */
 export function ResetPasswordForm({
   profileId,
   username,
+  buttonClassName = "",
+  panelClassName = "",
 }: {
   profileId: string;
   username: string;
+  buttonClassName?: string;
+  panelClassName?: string;
 }) {
   const [state, action, pending] = useActionState<FormResult, FormData>(resetPassword, {
     status: "idle",
   });
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const [shownKey, setShownKey] = useState<number | undefined>(undefined);
+  const panelId = `reset-${profileId}`;
+  const fieldId = `reset-password-${profileId}`;
+  const tooShort = password.length < 8;
+
+  // A fresh result (not one already dismissed) is shown in place of the form.
+  const result = state.status === "done" && state.key !== shownKey ? state : null;
+
+  function openForm() {
+    setPassword(generateTempPassword(randomInt));
+    setShow(true);
+    setCopied(false);
+    setShownKey(state.status === "done" ? state.key : undefined);
+    setOpen(true);
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={openForm}
+        aria-expanded={open && !result}
+        aria-controls={panelId}
+        className={`${secondaryButtonClass} ${buttonClassName}`}
+      >
+        Reset password
+      </button>
+
+      {result && result.message ? (
+        <div
+          role="status"
+          className={`flex flex-col gap-2 rounded-control bg-sage/60 px-4 py-3 text-sm dark:bg-emerald-950 ${panelClassName}`}
+        >
+          <p>
+            New temporary password for <span className="font-mono">{username}</span>:
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <strong className="font-mono text-lg">{result.message}</strong>
+            <button
+              type="button"
+              onClick={async () => {
+                await navigator.clipboard.writeText(result.message!).catch(() => null);
+                setCopied(true);
+              }}
+              className={secondaryButtonClass}
+            >
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+          <p className="text-zinc-700 dark:text-zinc-300">They must change it when they sign in.</p>
+        </div>
+      ) : (
+        open && (
+          <form
+            id={panelId}
+            action={action}
+            className={`flex flex-col gap-3 rounded-control bg-zinc-100 px-4 py-3 dark:bg-zinc-800 ${panelClassName}`}
+          >
+            <input type="hidden" name="profileId" value={profileId} />
+            <div className="flex flex-col gap-1">
+              <label htmlFor={fieldId} className="text-sm font-bold">
+                Temporary password for <span className="font-mono">{username}</span>
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="relative w-full sm:max-w-[22rem]">
+                  <input
+                    id={fieldId}
+                    name="password"
+                    type={show ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="off"
+                    spellCheck={false}
+                    minLength={8}
+                    maxLength={72}
+                    required
+                    aria-describedby={`${fieldId}-rule`}
+                    className={`${inputClass} pr-16 font-mono`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShow((v) => !v)}
+                    aria-pressed={show}
+                    aria-controls={fieldId}
+                    className="absolute inset-y-0 right-0 flex min-w-tap items-center justify-center px-3 text-sm font-bold text-zinc-700 underline decoration-zinc-900/30 underline-offset-4 dark:text-zinc-300"
+                  >
+                    {show ? "Hide" : "Show"}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPassword(generateTempPassword(randomInt))}
+                  className={`${secondaryButtonClass} self-start sm:self-auto`}
+                >
+                  New suggestion
+                </button>
+              </div>
+              <p
+                id={`${fieldId}-rule`}
+                className={`text-sm ${tooShort ? "font-semibold text-red-700 dark:text-red-400" : "text-zinc-600 dark:text-zinc-400"}`}
+              >
+                At least 8 characters.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" disabled={pending || tooShort} className={buttonClass}>
+                {pending ? "Saving…" : "Set temporary password"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className={`${secondaryButtonClass} border-transparent`}
+              >
+                Cancel
+              </button>
+            </div>
+            {state.status === "error" && <Message state={state} />}
+          </form>
+        )
+      )}
+    </>
+  );
+}
+
+export function MeterSerialForm({ roomId, serial }: { roomId: string; serial: string | null }) {
+  const [state, action, pending] = useActionState<FormResult, FormData>(updateMeterSerial, {
+    status: "idle",
+  });
   return (
     <form action={action} className="flex flex-col gap-2">
-      <input type="hidden" name="profileId" value={profileId} />
-      <button type="submit" disabled={pending} className={`${secondaryButtonClass} self-start`}>
-        {pending ? "Resetting…" : "Reset password"}
-      </button>
-      {state.status === "done" && state.message && (
-        <p role="status" className="rounded-md bg-emerald-50 px-3 py-2 text-sm dark:bg-emerald-950">
-          New temporary password for <span className="font-mono">{username}</span>:{" "}
-          <strong className="font-mono">{state.message}</strong>. They must change it at next login.
-        </p>
-      )}
-      {state.status === "error" && <Message state={state} />}
+      <input type="hidden" name="roomId" value={roomId} />
+      <Field label="Meter serial (optional)" htmlFor={`serial-${roomId}`}>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <input
+            id={`serial-${roomId}`}
+            name="meterSerial"
+            defaultValue={serial ?? ""}
+            maxLength={40}
+            autoCapitalize="characters"
+            placeholder="The number printed on the meter"
+            className={`${inputClass} font-mono sm:max-w-[20rem]`}
+          />
+          <button
+            type="submit"
+            disabled={pending}
+            className={`${secondaryButtonClass} self-start sm:self-auto`}
+          >
+            {pending ? "Saving…" : "Save serial"}
+          </button>
+        </div>
+      </Field>
+      <Message state={state} />
     </form>
   );
 }

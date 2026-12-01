@@ -51,7 +51,7 @@ export async function getTenantDetail(tenancyId: string) {
     supabase
       .from("tenancies")
       .select(
-        "id, status, start_date, end_date, due_day, monthly_rent_centavos, starting_kwh, deposit_required_centavos, advance_required_centavos, room:rooms(number), tenant:tenants(id, first_name, last_name, phone_1, phone_2, address, profile:profiles(id, username, must_change_password)), tenancy_occupants(id, name, phone)",
+        "id, status, start_date, end_date, due_day, monthly_rent_centavos, starting_kwh, deposit_required_centavos, advance_required_centavos, room:rooms(id, number, meter_serial), tenant:tenants(id, first_name, last_name, phone_1, phone_2, address, profile:profiles(id, username, must_change_password)), tenancy_occupants(id, name, phone)",
       )
       .eq("id", tenancyId)
       .maybeSingle(),
