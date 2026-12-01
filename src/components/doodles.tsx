@@ -20,10 +20,10 @@ export function Swatch({
       aria-hidden
       viewBox="0 0 200 60"
       preserveAspectRatio="none"
-      className={`pointer-events-none absolute -inset-x-2 top-[18%] -z-10 h-[78%] w-[calc(100%+1rem)] dark:opacity-25 ${className}`}
+      className={`pointer-events-none absolute top-[55%] left-1/2 -z-10 h-[80%] w-[calc(100%+0.8rem)] -translate-x-1/2 -translate-y-1/2 dark:opacity-25 ${className}`}
     >
       <rect
-        x="2"
+        x="7"
         y="4"
         width="186"
         height="22"
@@ -31,16 +31,16 @@ export function Swatch({
         fill={fill}
         transform="rotate(-1.2 100 15)"
       />
-      <rect x="8" y="20" width="190" height="24" rx="11" fill={fill} opacity="0.85" />
+      <rect x="5" y="20" width="190" height="24" rx="11" fill={fill} opacity="0.85" />
       <rect
-        x="0"
+        x="15"
         y="38"
         width="170"
         height="20"
         rx="9"
         fill={fill}
         opacity="0.75"
-        transform="rotate(0.8 90 48)"
+        transform="rotate(0.8 100 48)"
       />
     </svg>
   );

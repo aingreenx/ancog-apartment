@@ -106,4 +106,39 @@ writeFileSync(
     `export const RECEIPT_ART_PNG_BASE64 =\n  "${receipt.toString("base64")}";\n`,
 );
 
+// 4. Transparent versions for the web, so no paper box can ever show:
+//    "colour to alpha": the paper (white) becomes transparent, ink and paint stay.
+async function paperToAlpha(input, { width, ink } = {}) {
+  const { data, info } = await sharp(input)
+    .resize(width)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const out = Buffer.alloc(info.width * info.height * 4);
+  for (let i = 0, j = 0; i < data.length; i += 3, j += 4) {
+    // Near-white is paper (the photo is a little uneven), so lift it to pure white first.
+    const lift = (v) => Math.min(255, Math.max(0, ((v - 0) * 255) / 238));
+    const rgb = [lift(data[i]), lift(data[i + 1]), lift(data[i + 2])];
+    const a = Math.max(...rgb.map((v) => (255 - v) / 255));
+    if (a <= 0.02) continue; // fully transparent
+    if (ink) {
+      out.set([...ink, Math.round(a * 255)], j);
+    } else {
+      // Un-mix the white so the colour over the page stays what it was on paper.
+      out.set([...rgb.map((v) => Math.round(255 - (255 - v) / a)), Math.round(a * 255)], j);
+    }
+  }
+  return sharp(out, { raw: { width: info.width, height: info.height, channels: 4 } });
+}
+await (
+  await paperToAlpha("src/assets/brand/apartment-row.jpg", { width: 1400 })
+)
+  .webp({ quality: 78, alphaQuality: 80, effort: 6 })
+  .toFile("src/assets/brand/apartment-row.webp");
+await (
+  await paperToAlpha("src/assets/brand/receipt-art.png", { width: 1000, ink: [34, 38, 31] })
+)
+  .png({ compressionLevel: 9 })
+  .toFile("src/assets/brand/lineart.png");
+
 console.log(`Brand images written. Receipt art: ${Math.round(receipt.length / 1024)} KB.`);

@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import apartmentRow from "@/assets/brand/apartment-row.jpg";
+import apartmentRow from "@/assets/brand/apartment-row.webp";
+import lineArt from "@/assets/brand/lineart.png";
 import { MarkerRule, Sparkle, Swatch } from "@/components/doodles";
+import { CalendarIcon, MeterIcon, PhoneIcon } from "@/components/sketch-icons";
 import { Logo } from "@/components/logo";
 import { buttonStyles } from "@/components/ui/button";
 import { formatPeso } from "@/lib/money";
@@ -135,7 +137,8 @@ async function RoomsAndRent() {
           ))}
         </ul>
         <p className="text-zinc-800 dark:text-zinc-200">
-          When you move in, you pay an advance and a deposit. The amounts are agreed with the owner.
+          When you move in, you pay an advance and a deposit. Usually 1 month advance and 1 month
+          deposit.
         </p>
       </div>
     </div>
@@ -189,12 +192,15 @@ async function Visit() {
   return (
     <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <div className="flex flex-col gap-8">
-        <p className="text-4xl leading-tight font-extrabold tracking-tight text-balance sm:text-5xl">
+        <h2
+          id="visit-heading"
+          className="text-4xl leading-tight font-extrabold tracking-tight text-balance sm:text-5xl"
+        >
           <span className="relative isolate">
             <Swatch tone="sage" />
             {contact.address}
           </span>
-        </p>
+        </h2>
         {contact.phoneDisplay ? (
           <p className="text-xl text-zinc-800 dark:text-zinc-200">
             Call or text{" "}
@@ -247,7 +253,7 @@ function PhonePreview() {
     <div
       aria-label="Example of the tenant screen on a phone"
       role="img"
-      className="mx-auto w-full max-w-[19rem] rotate-[1.5deg] rounded-[2.4rem] border-[3px] border-zinc-900 bg-zinc-50 p-4 shadow-raised"
+      className="mx-auto w-full max-w-[20.5rem] rotate-[1.5deg] rounded-[2.4rem] border-[3px] border-zinc-900 bg-zinc-50 p-4 shadow-raised"
     >
       <div className="flex flex-col gap-3 text-left text-zinc-900" aria-hidden>
         <div className="mx-auto h-1.5 w-16 rounded-full bg-zinc-900/80" />
@@ -255,13 +261,13 @@ function PhonePreview() {
         <div className="ink rounded-2xl bg-red-50 p-4">
           <p className="text-sm font-extrabold text-red-800">Total to pay</p>
           <p className="text-4xl font-extrabold tabular-nums">₱945</p>
-          <span className="ink mt-2 inline-flex min-h-9 items-center rounded-xl bg-blue-700 px-3 text-sm font-bold text-white">
+          <span className="ink mt-2 inline-flex min-h-9 items-center rounded-xl bg-emerald-700 px-3 text-sm font-bold text-white">
             Pay with GCash
           </span>
         </div>
         <div className="ink rounded-2xl bg-white p-3">
           <p className="font-extrabold">Electricity, Nov 14</p>
-          <p className="mt-1 rounded-lg bg-butter/70 px-2 py-1 text-xs font-semibold tabular-nums">
+          <p className="mt-1 rounded-lg bg-butter/70 px-2 py-1 text-xs font-semibold whitespace-nowrap tabular-nums">
             10,838 − 10,775 = <strong>63 kWh</strong> × ₱15 = ₱945
           </p>
         </div>
@@ -272,14 +278,17 @@ function PhonePreview() {
 
 const STEPS = [
   {
+    icon: CalendarIcon,
     title: "Rent is due on your move-in day",
     body: "Moved in on the 14th? Rent is due on the 14th of every month. The app reminds you three days before.",
   },
   {
+    icon: MeterIcon,
     title: "Electricity from your own meter",
     body: "Every room has its own meter. It is read once a month and you pay only for what you used, at the rate on the electric bill.",
   },
   {
+    icon: PhoneIcon,
     title: "Pay in cash or by GCash",
     body: "Send by GCash from your phone or pay in person. Every payment gets a receipt you can open or download any time.",
   },
@@ -304,14 +313,14 @@ async function SiteFooter() {
     "inline-flex min-h-tap items-center font-bold text-white underline decoration-white/50 underline-offset-4 hover:decoration-white focus-visible:outline-white";
 
   return (
-    <footer className="mt-[clamp(10rem,36vw,18rem)] bg-emerald-800 text-white dark:bg-emerald-950">
+    <footer className="mt-[min(20rem,62vw)] bg-emerald-800 text-white dark:bg-emerald-950">
       {/* The building stands on the green: its ground line sits on the footer's top edge. */}
       <div className="relative mx-auto w-[min(34rem,88vw)]">
         <Image
-          src={apartmentRow}
+          src={lineArt}
           alt=""
           sizes="(min-width: 640px) 544px, 88vw"
-          className="footer-building absolute bottom-0 left-0 h-auto w-full translate-y-[22%]"
+          className="absolute bottom-0 left-0 h-auto w-full translate-y-[13%] dark:invert"
         />
       </div>
 
@@ -430,7 +439,7 @@ export default function LandingPage() {
               Ancog Apartment is a family-run building of 13 rooms. Each room has its own electric
               meter, and every bill and receipt is on your phone.
             </p>
-            <Suspense fallback={<p className="h-9" aria-hidden />}>
+            <Suspense fallback={<p className="h-[4.75rem] sm:h-10" aria-hidden />}>
               <FreeRoomsLine />
             </Suspense>
             <div className="flex flex-col gap-3 sm:flex-row">
@@ -448,7 +457,7 @@ export default function LandingPage() {
             priority
             placeholder="blur"
             sizes="(min-width: 1024px) 680px, 100vw"
-            className="h-auto w-full mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,black_62%,transparent_98%)] dark:rounded-card dark:mix-blend-normal"
+            className="h-auto w-full dark:rounded-card dark:bg-zinc-50 dark:p-4"
           />
         </section>
 
@@ -456,7 +465,7 @@ export default function LandingPage() {
         <section
           id="rooms"
           aria-labelledby="rooms-heading"
-          className="scroll-mt-16 border-y-[1.5px] border-zinc-900/85 bg-zinc-100/70 py-20 dark:border-zinc-700 dark:bg-zinc-900"
+          className="scroll-mt-[4.75rem] bg-zinc-100 py-20 dark:bg-zinc-900"
         >
           <div className={`${container} flex flex-col gap-10`}>
             <div className="max-w-2xl">
@@ -464,8 +473,8 @@ export default function LandingPage() {
                 Rooms and monthly rent
               </h2>
               <p className="mt-3 text-lg text-zinc-800 dark:text-zinc-200">
-                Two rent levels, shown as they are today. Electricity is billed separately from your
-                room&apos;s meter.
+                Rent depends on the room. Electricity is billed separately, from each room&apos;s
+                own meter.
               </p>
             </div>
             <Suspense
@@ -479,21 +488,16 @@ export default function LandingPage() {
         </section>
 
         {/* Bills */}
-        <section id="bills" aria-labelledby="bills-heading" className="scroll-mt-16 py-20">
+        <section id="bills" aria-labelledby="bills-heading" className="scroll-mt-[4.75rem] py-20">
           <div className={`${container} grid items-center gap-14 lg:grid-cols-2`}>
             <div className="flex flex-col gap-8">
               <h2 id="bills-heading" className="text-4xl sm:text-5xl">
                 How rent and electricity bills work
               </h2>
               <ol className="flex flex-col gap-7">
-                {STEPS.map((s, i) => (
+                {STEPS.map((s) => (
                   <li key={s.title} className="flex gap-4">
-                    <span
-                      aria-hidden
-                      className="ink flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-butter text-lg font-extrabold text-zinc-900"
-                    >
-                      {i + 1}
-                    </span>
+                    <s.icon className="h-12 w-12 shrink-0" />
                     <div>
                       <h3 className="text-xl">{s.title}</h3>
                       <p className="mt-1 text-lg text-zinc-800 dark:text-zinc-200">{s.body}</p>
@@ -510,16 +514,9 @@ export default function LandingPage() {
         <section
           id="visit"
           aria-labelledby="visit-heading"
-          className="scroll-mt-16 border-t-[1.5px] border-zinc-900/85 py-20 dark:border-zinc-700"
+          className="scroll-mt-[4.75rem] bg-zinc-100 py-20 dark:bg-zinc-900"
         >
           <div className={`${container} flex flex-col gap-6`}>
-            <h2
-              id="visit-heading"
-              className="flex items-center gap-2 text-2xl text-red-700 dark:text-red-400"
-            >
-              <Sparkle className="h-6 w-6" />
-              Visit Ancog Apartment
-            </h2>
             <Suspense fallback={<p className="h-40" aria-hidden />}>
               <Visit />
             </Suspense>

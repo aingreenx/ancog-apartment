@@ -170,18 +170,3 @@
     border-color: var(--color-zinc-800);
   }
 }
-
-/* Footer drawing: blends into the cream above, fades out just below the building's
-   ground line so the building appears to stand on the green footer. */
-.footer-building {
-  mix-blend-mode: multiply;
-  mask-image:
-    linear-gradient(to bottom, #000 74%, transparent 79%),
-    radial-gradient(ellipse at center, #000 58%, transparent 96%);
-  mask-composite: intersect;
-}
-@media (prefers-color-scheme: dark) {
-  .footer-building {
-    mix-blend-mode: normal;
-  }
-}
