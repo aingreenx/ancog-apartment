@@ -118,6 +118,7 @@ supabase/
 e2e/                      Playwright browser tests
 docs/database-design.md   business rules and tables
 docs/deploy.md            going live: hosting, production database, backups
+docs/demo.md              public demo with sample data (separate project)
 ```
 
 Never commit real tenant names, phone numbers or addresses.
