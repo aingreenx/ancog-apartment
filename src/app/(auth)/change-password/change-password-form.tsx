@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { changePassword, type FormState } from "@/lib/auth/actions";
+import { buttonClass, inputClass } from "@/components/form";
 
 export function ChangePasswordForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(changePassword, {});
@@ -16,7 +17,7 @@ export function ChangePasswordForm() {
           autoComplete="new-password"
           minLength={8}
           required
-          className="rounded-md border border-zinc-300 px-3 py-2 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900"
+          className={inputClass}
         />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
@@ -27,19 +28,15 @@ export function ChangePasswordForm() {
           autoComplete="new-password"
           minLength={8}
           required
-          className="rounded-md border border-zinc-300 px-3 py-2 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900"
+          className={inputClass}
         />
       </label>
       {state.error && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {state.error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-md bg-zinc-900 px-4 py-2 font-medium text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
-      >
+      <button type="submit" disabled={pending} className={buttonClass}>
         {pending ? "Saving…" : "Save new password"}
       </button>
     </form>

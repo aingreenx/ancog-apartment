@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/dal";
 import { getDirectory, type DirectoryRow } from "@/lib/admin/tenants";
 import { formatDate, formatPeso } from "@/lib/money";
+import { buttonStyles } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Tenants" };
 
@@ -62,7 +63,7 @@ async function Directory() {
     items.length === 0 ? (
       <p className="text-sm text-zinc-500">{empty}</p>
     ) : (
-      <ul className="divide-y divide-zinc-100 overflow-hidden rounded-lg border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+      <ul className="divide-y divide-zinc-100 overflow-hidden rounded-card border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
         {items.map((t) => (
           <Row key={t.tenancyId} t={t} />
         ))}
@@ -93,10 +94,7 @@ export default function TenantsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Tenants</h1>
-        <Link
-          href="/admin/move-in"
-          className="rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
-        >
+        <Link href="/admin/move-in" className={buttonStyles({ size: "sm" })}>
           Move in
         </Link>
       </div>

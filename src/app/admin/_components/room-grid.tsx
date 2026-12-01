@@ -5,14 +5,16 @@ import { useMemo, useState } from "react";
 import type { RoomCard } from "@/lib/admin/dashboard";
 import { ROOM_STATUS_LABEL, type RoomStatus } from "@/lib/admin/room-status";
 import { formatPeso } from "@/lib/money";
+import { inputStyles } from "@/components/ui/input";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
 
 const FILTERS: ("all" | RoomStatus)[] = ["all", "paid", "partial", "overdue", "vacant"];
 
-export const BADGE: Record<RoomStatus, string> = {
-  paid: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
-  partial: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  overdue: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
-  vacant: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
+const TONE: Record<RoomStatus, BadgeTone> = {
+  paid: "success",
+  partial: "warning",
+  overdue: "danger",
+  vacant: "neutral",
 };
 
 export function RoomGrid({ rooms }: { rooms: RoomCard[] }) {
@@ -47,7 +49,7 @@ export function RoomGrid({ rooms }: { rooms: RoomCard[] }) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search room or name"
           aria-label="Search room or name"
-          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm sm:w-64 dark:border-zinc-700 dark:bg-zinc-900"
+          className={`${inputStyles} sm:w-64`}
         />
       </div>
 
@@ -62,9 +64,9 @@ export function RoomGrid({ rooms }: { rooms: RoomCard[] }) {
             type="button"
             onClick={() => setFilter(f)}
             aria-pressed={filter === f}
-            className={`shrink-0 rounded-full border px-3 py-1 text-sm ${
+            className={`min-h-9 shrink-0 rounded-full border px-3 py-1 text-sm ${
               filter === f
-                ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
+                ? "border-brand bg-brand text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-zinc-950"
                 : "border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             }`}
           >
@@ -80,7 +82,7 @@ export function RoomGrid({ rooms }: { rooms: RoomCard[] }) {
           {shown.map((room) => (
             <li
               key={room.number}
-              className="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
+              className="flex flex-col gap-2 rounded-card border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -100,11 +102,7 @@ export function RoomGrid({ rooms }: { rooms: RoomCard[] }) {
                     )}
                   </p>
                 </div>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${BADGE[room.status]}`}
-                >
-                  {ROOM_STATUS_LABEL[room.status]}
-                </span>
+                <Badge tone={TONE[room.status]}>{ROOM_STATUS_LABEL[room.status]}</Badge>
               </div>
 
               {room.stay ? (
@@ -141,13 +139,13 @@ export function RoomGrid({ rooms }: { rooms: RoomCard[] }) {
                   <span className="flex flex-wrap gap-x-4 gap-y-1">
                     <Link
                       href={`/admin/payments?tenancy=${room.stay.tenancyId}`}
-                      className="font-medium underline underline-offset-4"
+                      className="inline-flex min-h-9 items-center font-medium underline underline-offset-4"
                     >
                       Record payment
                     </Link>
                     <Link
                       href={`/admin/readings?room=${room.number}`}
-                      className="font-medium underline underline-offset-4"
+                      className="inline-flex min-h-9 items-center font-medium underline underline-offset-4"
                     >
                       Record reading
                     </Link>
@@ -155,7 +153,7 @@ export function RoomGrid({ rooms }: { rooms: RoomCard[] }) {
                 ) : (
                   <Link
                     href={`/admin/move-in?room=${room.number}`}
-                    className="font-medium underline underline-offset-4"
+                    className="inline-flex min-h-9 items-center font-medium underline underline-offset-4"
                   >
                     Move in a tenant
                   </Link>

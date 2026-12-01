@@ -1,23 +1,13 @@
 import type { MyBill } from "@/lib/portal/data";
 import { formatDate, formatPeso } from "@/lib/money";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
+import { cardStyles } from "@/components/ui/card";
 
-export const STATUS: Record<string, { label: string; className: string }> = {
-  paid: {
-    label: "Paid",
-    className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
-  },
-  partial: {
-    label: "Partly paid",
-    className: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  },
-  unpaid: {
-    label: "Unpaid",
-    className: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
-  },
-  overdue: {
-    label: "Overdue",
-    className: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
-  },
+const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
+  paid: { label: "Paid", tone: "success" },
+  partial: { label: "Partly paid", tone: "warning" },
+  unpaid: { label: "Unpaid", tone: "neutral" },
+  overdue: { label: "Overdue", tone: "danger" },
 };
 
 /** One bill. Electricity bills show how the amount was computed. */
@@ -25,7 +15,7 @@ export function BillCard({ bill, action }: { bill: MyBill; action?: React.ReactN
   const status = STATUS[bill.status] ?? STATUS.unpaid;
   const e = bill.electricity;
   return (
-    <li className="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <li className={`${cardStyles} flex flex-col gap-2 p-4`}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-medium">{bill.description}</p>
@@ -35,11 +25,7 @@ export function BillCard({ bill, action }: { bill: MyBill; action?: React.ReactN
               ` · ${bill.daysOverdue} day${bill.daysOverdue === 1 ? "" : "s"} overdue`}
           </p>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}
-        >
-          {status.label}
-        </span>
+        <Badge tone={status.tone}>{status.label}</Badge>
       </div>
 
       {e && (

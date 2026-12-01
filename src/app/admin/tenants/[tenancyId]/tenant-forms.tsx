@@ -7,7 +7,7 @@ import { addCharge, addOccupant, resetPassword, updateProfile, type FormResult }
 function Message({ state }: { state: FormResult }) {
   if (state.status === "error") {
     return (
-      <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+      <p role="alert" className="text-sm text-red-700 dark:text-red-400">
         {state.error}
       </p>
     );

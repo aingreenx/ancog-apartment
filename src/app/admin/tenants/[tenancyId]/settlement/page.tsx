@@ -60,7 +60,7 @@ async function Settlement({ params }: { params: Promise<{ tenancyId: string }> }
   const deductions = onDay.filter((c) => c.type === "deduction");
 
   return (
-    <article className="mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-lg border border-zinc-200 bg-white p-6 text-sm print:border-0 print:p-0 dark:border-zinc-800 dark:bg-zinc-900 print:dark:bg-white print:dark:text-black">
+    <article className="mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-card border border-zinc-200 bg-white p-6 text-sm print:border-0 print:p-0 dark:border-zinc-800 dark:bg-zinc-900 print:dark:bg-white print:dark:text-black">
       <header className="border-b-2 border-zinc-900 pb-3 dark:border-zinc-100 print:dark:border-zinc-900">
         <p className="text-xl font-bold tracking-wide">ANCOG APARTMENT</p>
         <p>Move-out settlement</p>

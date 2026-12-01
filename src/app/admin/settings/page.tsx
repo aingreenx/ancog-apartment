@@ -12,35 +12,9 @@ import {
   MyNameForm,
   ReceiptForm,
 } from "./settings-forms";
+import { Card } from "@/components/ui/card";
 
 export const metadata: Metadata = { title: "Settings" };
-
-function Section({
-  id,
-  title,
-  description,
-  children,
-}: {
-  id: string;
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section
-      aria-labelledby={id}
-      className="flex flex-col gap-4 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
-    >
-      <div>
-        <h2 id={id} className="font-semibold">
-          {title}
-        </h2>
-        {description && <p className="text-sm text-zinc-500">{description}</p>}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 async function Settings() {
   const me = await requireUser("admin");
@@ -83,34 +57,34 @@ async function Settings() {
 
   return (
     <>
-      <Section id="gcash" title="GCash" description="Shown to tenants when they pay by GCash.">
+      <Card id="gcash" title="GCash" description="Shown to tenants when they pay by GCash.">
         <GcashForm
           name={s.gcash_name}
           number={s.gcash_number ? formatMobile(s.gcash_number) : null}
           qrUrl={qrUrl}
         />
-      </Section>
+      </Card>
 
-      <Section id="receipts" title="Receipts">
+      <Card id="receipts" title="Receipts">
         <ReceiptForm address={s.apartment_address} signatureUrl={signatureUrl} />
-      </Section>
+      </Card>
 
-      <Section
+      <Card
         id="meters"
         title="Room meter serial numbers"
         description="The serial printed on each room's electric meter, to match photos and readings."
       >
         <MeterSerialsForm rooms={rooms.data} />
-      </Section>
+      </Card>
 
-      <Section id="account" title="Your account" description={`Signed in as ${me.username}.`}>
+      <Card id="account" title="Your account" description={`Signed in as ${me.username}.`}>
         <MyNameForm displayName={me.displayName} />
         <hr className="border-zinc-200 dark:border-zinc-800" />
         <h3 className="text-sm font-semibold">Change password</h3>
         <ChangePasswordForm />
-      </Section>
+      </Card>
 
-      <Section
+      <Card
         id="logins"
         title="Tenant logins"
         description="Forgot their password? Give them a new temporary one; they must change it when they sign in."
@@ -138,7 +112,7 @@ async function Settings() {
             ))}
           </ul>
         )}
-      </Section>
+      </Card>
     </>
   );
 }

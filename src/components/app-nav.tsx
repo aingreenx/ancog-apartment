@@ -46,7 +46,7 @@ export function TopNav({ items }: { items: NavItem[] }) {
               aria-current={active ? "page" : undefined}
               className={`rounded-md px-3 py-2 text-sm font-medium ${
                 active
-                  ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                  ? "bg-brand text-white dark:bg-emerald-400 dark:text-zinc-950"
                   : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               }`}
             >
@@ -71,8 +71,8 @@ export function BottomNav({ items }: { items: NavItem[] }) {
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
-                active ? "text-zinc-900 dark:text-zinc-50" : "text-zinc-500 dark:text-zinc-400"
+              className={`flex min-h-tap flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium ${
+                active ? "text-brand dark:text-emerald-300" : "text-zinc-500 dark:text-zinc-400"
               }`}
             >
               <Icon d={item.icon} />

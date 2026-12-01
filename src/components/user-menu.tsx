@@ -24,7 +24,7 @@ export async function UserMenu() {
         </span>
         <span className="hidden text-sm font-medium sm:inline">{user.displayName}</span>
       </summary>
-      <div className="absolute right-0 z-20 mt-2 w-56 rounded-lg border border-zinc-200 bg-white p-2 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="absolute right-0 z-20 mt-2 w-56 rounded-card border border-zinc-200 bg-white p-2 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
         <p className="px-2 py-1 text-sm font-medium">{user.displayName}</p>
         <p className="px-2 pb-2 text-xs text-zinc-500">
           {user.username} · {user.role === "admin" ? "Admin" : "Tenant"}
@@ -38,7 +38,7 @@ export async function UserMenu() {
         <form action={signOut}>
           <button
             type="submit"
-            className="w-full rounded-md px-2 py-2 text-left text-sm text-red-600 hover:bg-zinc-100 dark:text-red-400 dark:hover:bg-zinc-800"
+            className="w-full rounded-md px-2 py-2 text-left text-sm text-red-700 hover:bg-zinc-100 dark:text-red-400 dark:hover:bg-zinc-800"
           >
             Sign out
           </button>

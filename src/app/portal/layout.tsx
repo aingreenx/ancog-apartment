@@ -12,7 +12,12 @@ export default function PortalLayout({ children }: LayoutProps<"/portal">) {
     <div className="flex flex-1 flex-col">
       <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-4 px-4">
-          <Link href="/portal" className="font-semibold tracking-tight">
+          <Link
+            href="/portal"
+            className="flex min-h-tap items-center gap-2 font-display font-semibold tracking-tight text-brand dark:text-emerald-300"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- tiny static icon */}
+            <img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-md" />
             Ancog Apartment
           </Link>
           <nav aria-label="Main" className="hidden flex-1 md:block">

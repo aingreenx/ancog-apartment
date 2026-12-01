@@ -90,7 +90,7 @@ export function PayForm({
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col items-center gap-3 rounded-xl border border-zinc-200 bg-white p-5 text-center dark:border-zinc-800 dark:bg-zinc-900">
+      <section className="flex flex-col items-center gap-3 rounded-card border border-zinc-200 bg-white p-5 text-center dark:border-zinc-800 dark:bg-zinc-900">
         <p className="text-sm text-zinc-500">1. Send by GCash to</p>
         {gcash.qrUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
