@@ -176,7 +176,7 @@ export function PaymentForm({
       )}
 
       {stay && (
-        <fieldset className="flex flex-col gap-3 rounded-card border border-zinc-200 p-4 dark:border-zinc-800">
+        <fieldset className="flex flex-col gap-3 rounded-card ink-soft p-4">
           <legend className="px-1 font-semibold">What is it for?</legend>
           <div className="flex flex-wrap gap-4 text-sm">
             <label className="flex items-center gap-2">

@@ -44,10 +44,10 @@ export function TopNav({ items }: { items: NavItem[] }) {
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`rounded-md px-3 py-2 text-sm font-medium ${
+              className={`rounded-full border-[1.5px] px-3.5 py-1.5 text-sm font-bold ${
                 active
-                  ? "bg-brand text-white dark:bg-emerald-400 dark:text-zinc-950"
-                  : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                  ? "border-zinc-900/85 bg-butter text-zinc-900 dark:border-zinc-600 dark:bg-emerald-900 dark:text-emerald-50"
+                  : "border-transparent text-zinc-700 hover:bg-butter/50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               }`}
             >
               {item.label}
@@ -71,11 +71,19 @@ export function BottomNav({ items }: { items: NavItem[] }) {
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-tap flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium ${
-                active ? "text-brand dark:text-emerald-300" : "text-zinc-500 dark:text-zinc-400"
+              className={`flex min-h-tap flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-bold ${
+                active ? "text-zinc-900 dark:text-emerald-200" : "text-zinc-600 dark:text-zinc-400"
               }`}
             >
-              <Icon d={item.icon} />
+              <span
+                className={`flex h-7 w-12 items-center justify-center rounded-full border-[1.5px] ${
+                  active
+                    ? "border-zinc-900/85 bg-butter dark:border-zinc-600 dark:bg-emerald-900"
+                    : "border-transparent"
+                }`}
+              >
+                <Icon d={item.icon} />
+              </span>
               {item.label}
             </Link>
           </li>

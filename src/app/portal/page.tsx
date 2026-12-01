@@ -7,6 +7,7 @@ import { formatDate, formatPeso } from "@/lib/money";
 import { getMyBalance, getMyBills, getMyStay, todayForPortal } from "@/lib/portal/data";
 import { nextDueDate } from "@/lib/portal/due";
 import { firstName, greeting } from "@/lib/ui/greeting";
+import { Swatch } from "@/components/doodles";
 import { BillCard } from "./_components/bill-card";
 import { buttonStyles } from "@/components/ui/button";
 
@@ -41,15 +42,18 @@ async function Home() {
       </div>
 
       <section
-        className={`rounded-card p-5 shadow-card ${
+        className={`ink rounded-card p-5 ${
           balance.overdue > 0
-            ? "border border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-100"
-            : "bg-brand text-white dark:bg-emerald-900 dark:text-emerald-50"
+            ? "bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100"
+            : "bg-sage text-zinc-900 dark:bg-emerald-950 dark:text-emerald-50"
         }`}
       >
-        <p className="font-bold opacity-90">Total to pay</p>
-        <p className="text-5xl font-extrabold tracking-tight tabular-nums">
-          {formatPeso(Math.max(balance.balance, 0))}
+        <p className="text-lg font-extrabold">Total to pay</p>
+        <p className="mt-1 text-5xl font-extrabold tracking-tight tabular-nums">
+          <span className="relative isolate">
+            <Swatch />
+            {formatPeso(Math.max(balance.balance, 0))}
+          </span>
         </p>
         {balance.overdue > 0 && (
           <p className="mt-1 text-sm">
@@ -72,7 +76,7 @@ async function Home() {
       </section>
 
       {next && (
-        <section className="flex items-center justify-between rounded-card border border-zinc-200/70 bg-white shadow-card p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="flex items-center justify-between rounded-card ink bg-white p-4 dark:bg-zinc-900">
           <div>
             <p className="text-sm text-zinc-500">Next rent</p>
             <p className="font-medium">{formatDate(next)}</p>

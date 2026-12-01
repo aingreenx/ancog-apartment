@@ -11,7 +11,7 @@ import { UserMenu } from "@/components/user-menu";
 export default function PortalLayout({ children }: LayoutProps<"/portal">) {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-10 border-b border-zinc-200/70 bg-zinc-50/85 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
+      <header className="sticky top-0 z-10 border-b-[1.5px] border-zinc-900/85 bg-zinc-50/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-4 px-4">
           <Link
             href="/portal"
@@ -42,7 +42,7 @@ export default function PortalLayout({ children }: LayoutProps<"/portal">) {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden dark:border-zinc-800 dark:bg-zinc-950"
+        className="fixed inset-x-0 bottom-0 z-10 border-t-[1.5px] border-zinc-900/85 bg-zinc-50 pb-[env(safe-area-inset-bottom)] md:hidden dark:border-zinc-800 dark:bg-zinc-950"
       >
         <Suspense fallback={null}>
           <BottomNav items={PORTAL_NAV} />

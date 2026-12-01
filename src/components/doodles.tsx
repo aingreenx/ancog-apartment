@@ -1,0 +1,62 @@
+// Small pieces of the drawings' language, used sparingly: a marker swatch behind an
+// important number or word, and the terracotta sparkle.
+
+const SWATCH = { butter: "var(--color-butter)", sage: "var(--color-sage)" } as const;
+
+/**
+ * Brush strokes behind text, like the marker swatches in the artwork. Put it inside a
+ * `relative isolate` wrapper: <span className="relative isolate"><Swatch />₱445</span>
+ */
+export function Swatch({
+  tone = "butter",
+  className = "",
+}: {
+  tone?: keyof typeof SWATCH;
+  className?: string;
+}) {
+  const fill = SWATCH[tone];
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 200 60"
+      preserveAspectRatio="none"
+      className={`pointer-events-none absolute -inset-x-2 top-[18%] -z-10 h-[78%] w-[calc(100%+1rem)] dark:opacity-25 ${className}`}
+    >
+      <rect
+        x="2"
+        y="4"
+        width="186"
+        height="22"
+        rx="10"
+        fill={fill}
+        transform="rotate(-1.2 100 15)"
+      />
+      <rect x="8" y="20" width="190" height="24" rx="11" fill={fill} opacity="0.85" />
+      <rect
+        x="0"
+        y="38"
+        width="170"
+        height="20"
+        rx="9"
+        fill={fill}
+        opacity="0.75"
+        transform="rotate(0.8 90 48)"
+      />
+    </svg>
+  );
+}
+
+/** The four-point sparkle from the drawings. */
+export function Sparkle({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className={`shrink-0 ${className}`}>
+      <path
+        d="M12 1.5C12.9 8.3 15.7 11.1 22.5 12C15.7 12.9 12.9 15.7 12 22.5C11.1 15.7 8.3 12.9 1.5 12C8.3 11.1 11.1 8.3 12 1.5Z"
+        fill="var(--color-red-600)"
+        stroke="var(--color-zinc-900)"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

@@ -235,10 +235,7 @@ export function ReadingForm({
         />
       </Field>
 
-      <div
-        aria-live="polite"
-        className="rounded-card border border-zinc-200 p-4 dark:border-zinc-800"
-      >
+      <div aria-live="polite" className="rounded-card ink-soft p-4">
         <p className="text-xs font-medium tracking-wide text-zinc-500 uppercase">Bill preview</p>
         {!p ? (
           <p className="mt-1 text-sm text-zinc-500">Pick a room and enter the reading.</p>

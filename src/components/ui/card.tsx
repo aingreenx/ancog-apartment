@@ -1,5 +1,4 @@
-export const cardStyles =
-  "rounded-card border border-zinc-200/70 bg-white shadow-card dark:border-zinc-800 dark:bg-zinc-900";
+export const cardStyles = "rounded-card ink bg-white dark:bg-zinc-900";
 
 /** A white panel on the paper background, with an optional heading row. */
 export function Card({

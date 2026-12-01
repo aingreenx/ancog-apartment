@@ -28,7 +28,7 @@ async function Readings() {
         return (
           <li
             key={r.id}
-            className="flex items-center gap-4 rounded-card border border-zinc-200/70 bg-white shadow-card p-4 dark:border-zinc-800 dark:bg-zinc-900"
+            className="flex items-center gap-4 rounded-card ink bg-white p-4 dark:bg-zinc-900"
           >
             {r.photoUrl ? (
               <a href={r.photoUrl} target="_blank" rel="noreferrer" className="shrink-0">

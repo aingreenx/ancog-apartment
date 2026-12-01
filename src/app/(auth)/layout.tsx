@@ -1,11 +1,31 @@
+import Image from "next/image";
+import Link from "next/link";
+import apartmentRow from "@/assets/brand/apartment-row.jpg";
 import { Logo } from "@/components/logo";
 
-// Shared frame for sign-in and password pages: the logo above a raised card.
+// Sign-in and password pages: the drawing of the building beside (laptop) or above
+// (phone) an ink-outlined card.
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 px-4 py-12">
-      <Logo size="lg" />
-      <div className="flex w-full max-w-sm flex-col gap-6 rounded-card border border-zinc-200/70 bg-white p-6 shadow-raised dark:border-zinc-800 dark:bg-zinc-900">
+    <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-6 px-4 py-8 lg:grid-cols-2 lg:gap-12 lg:py-12">
+      <div className="flex flex-col items-center gap-4 lg:items-start">
+        <Link
+          href="/"
+          aria-label="Ancog Apartment, home page"
+          className="flex min-h-tap items-center"
+        >
+          <Logo size="lg" />
+        </Link>
+        <Image
+          src={apartmentRow}
+          alt=""
+          priority
+          placeholder="blur"
+          sizes="(min-width: 1024px) 560px, 90vw"
+          className="h-auto w-full max-w-md mix-blend-multiply [mask-image:radial-gradient(ellipse_at_center,black_62%,transparent_98%)] lg:max-w-none dark:mix-blend-normal dark:rounded-card"
+        />
+      </div>
+      <div className="ink mx-auto flex w-full max-w-md flex-col gap-6 rounded-card bg-white p-6 sm:p-8 dark:bg-zinc-900">
         {children}
       </div>
     </main>
