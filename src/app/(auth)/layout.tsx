@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import apartmentRow from "@/assets/brand/apartment-row.webp";
+import { Icon } from "@/components/app-nav";
 import { Sparkle, Swatch } from "@/components/doodles";
 import { Logo } from "@/components/logo";
 
@@ -10,23 +11,26 @@ import { Logo } from "@/components/logo";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto flex w-full max-w-[69rem] flex-1 flex-col overflow-x-clip px-4 py-4 sm:py-6 lg:py-10">
-      <Link
-        href="/"
-        className="inline-flex min-h-tap items-center gap-1.5 self-start rounded-control font-bold text-zinc-700 underline decoration-zinc-900/30 underline-offset-4 hover:decoration-zinc-900 dark:text-zinc-300"
-      >
-        <span aria-hidden>←</span> Back to Ancog Apartment
-      </Link>
-
-      <div className="mt-4 grid flex-1 content-start gap-8 lg:mt-8 lg:grid-cols-[minmax(0,32rem)_minmax(0,27rem)] lg:items-start lg:justify-center lg:gap-16">
+      <div className="grid flex-1 content-start gap-8 lg:mt-8 lg:grid-cols-[minmax(0,32rem)_minmax(0,27rem)] lg:items-start lg:justify-center lg:gap-16">
         {/* On phones this wrapper dissolves so the logo, card and drawing can reorder. */}
         <div className="contents lg:flex lg:flex-col lg:items-start lg:gap-4">
-          <Link
-            href="/"
-            aria-label="Ancog Apartment, home page"
-            className="order-1 flex min-h-tap items-center justify-self-center lg:order-none"
-          >
-            <Logo size="lg" />
-          </Link>
+          {/* Back link and logo share a left edge, 24px apart. */}
+          <div className="order-1 flex flex-col items-start gap-6 justify-self-center lg:order-none">
+            <Link
+              href="/"
+              className="-ml-1 inline-flex min-h-tap items-center gap-1 rounded-control px-1 text-[15px] font-semibold text-zinc-600 decoration-1 underline-offset-[3px] hover:underline dark:text-zinc-400"
+            >
+              <Icon d="M15 18l-6-6 6-6" className="h-4 w-4" />
+              Back to home
+            </Link>
+            <Link
+              href="/"
+              aria-label="Ancog Apartment home"
+              className="flex min-h-tap items-center rounded-control"
+            >
+              <Logo size="lg" />
+            </Link>
+          </div>
           <Image
             src={apartmentRow}
             alt=""
@@ -36,7 +40,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           />
         </div>
 
-        <div className="relative isolate order-2 mx-auto w-full max-w-md lg:order-none lg:max-w-none">
+        <div className="relative isolate order-2 mx-auto w-full max-w-md lg:order-none lg:mt-[4.25rem] lg:max-w-none">
           {/* A marker swatch peeking out from behind the card's corner. */}
           <div aria-hidden className="absolute -right-5 -bottom-6 -z-10 h-20 w-52 rotate-[-5deg]">
             <Swatch tone="sage" className="!h-full !w-full" />

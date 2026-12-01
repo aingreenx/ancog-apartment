@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import apartmentRow from "@/assets/brand/apartment-row.webp";
-import lineArt from "@/assets/brand/lineart.png";
+import lineArtCream from "@/assets/brand/lineart-cream.png";
 import { MarkerRule, Sparkle, Swatch } from "@/components/doodles";
 import { CalendarIcon, MeterIcon, PhoneIcon } from "@/components/sketch-icons";
 import { Logo } from "@/components/logo";
@@ -181,7 +181,7 @@ function ContactButtons({ contact, layout }: { contact: PublicContact; layout: "
           rel="noopener noreferrer"
           className={buttonStyles({ variant: "secondary" })}
         >
-          Message on Facebook
+          Messenger
         </a>
       )}
     </>
@@ -302,8 +302,8 @@ const NAV: [href: string, label: string][] = [
 ];
 
 /**
- * Closing section: roof green with the drawing of the building standing on its top edge,
- * then everything needed to visit or get in touch.
+ * Closing section on roof green: the brand block (the drawing in cream, the name, one
+ * line), then everything needed to visit or get in touch.
  */
 async function SiteFooter() {
   const [contact, rooms] = await Promise.all([getPublicContact(), getPublicRooms()]);
@@ -314,21 +314,17 @@ async function SiteFooter() {
     "inline-flex min-h-tap items-center font-bold text-white underline decoration-white/50 underline-offset-4 hover:decoration-white focus-visible:outline-white";
 
   return (
-    <footer className="mt-[calc(min(26rem,78vw)*0.8271-20px+3rem)] bg-emerald-800 text-white dark:bg-emerald-950">
-      {/* The drawing stands on the green: its lowest 20px overlap the band (the image is
-          cropped to the ink, so nothing is cut off). */}
-      <div className="relative mx-auto w-[min(26rem,78vw)]">
-        <Image
-          src={lineArt}
-          alt=""
-          sizes="(min-width: 640px) 416px, 78vw"
-          className="absolute bottom-0 left-0 h-auto w-full translate-y-[20px] dark:invert"
-        />
-      </div>
-
+    <footer className="mt-0 bg-emerald-800 text-white dark:bg-emerald-950">
       <div
-        className={`${container} grid gap-x-8 gap-y-8 pt-16 pb-10 sm:grid-cols-2 sm:pt-20 lg:grid-cols-3`}
+        className={`${container} grid gap-x-8 gap-y-10 pt-14 pb-10 sm:grid-cols-2 sm:pt-16 lg:grid-cols-4`}
       >
+        <div className="flex flex-col gap-3">
+          <Image src={lineArtCream} alt="" sizes="200px" className="h-auto w-[200px] max-w-full" />
+          <div>
+            <p className="text-xl font-extrabold">Ancog Apartment</p>
+            <p className="text-emerald-50">Rooms for rent in Salvacion, Davao del Norte</p>
+          </div>
+        </div>
         <div className="flex flex-col gap-1.5">
           <h2 className={heading}>Find us</h2>
           <p className="text-lg font-bold">{contact.address}</p>
@@ -421,7 +417,7 @@ export default function LandingPage() {
             <MobileMenu links={NAV} />
           </div>
         </div>
-        <MarkerRule />
+        <MarkerRule className="absolute inset-x-0 top-full -translate-y-1/2" />
       </header>
 
       <main className="flex-1">
@@ -468,7 +464,7 @@ export default function LandingPage() {
         <section
           id="rooms"
           aria-labelledby="rooms-heading"
-          className="scroll-mt-[calc(var(--header-h,4.75rem)-1px)] bg-zinc-100 py-20 dark:bg-zinc-900"
+          className="scroll-mt-[var(--header-h,4.25rem)] bg-zinc-100 py-20 dark:bg-zinc-900"
         >
           <div className={`${container} flex flex-col gap-10`}>
             <div className="max-w-2xl">
@@ -494,7 +490,7 @@ export default function LandingPage() {
         <section
           id="bills"
           aria-labelledby="bills-heading"
-          className="scroll-mt-[calc(var(--header-h,4.75rem)-1px)] py-20"
+          className="scroll-mt-[var(--header-h,4.25rem)] py-20"
         >
           <div className={`${container} grid items-center gap-14 lg:grid-cols-2`}>
             <div className="flex flex-col gap-8">
@@ -521,7 +517,7 @@ export default function LandingPage() {
         <section
           id="visit"
           aria-labelledby="visit-heading"
-          className="scroll-mt-[calc(var(--header-h,4.75rem)-1px)] bg-zinc-100 py-20 dark:bg-zinc-900"
+          className="scroll-mt-[var(--header-h,4.25rem)] bg-zinc-100 py-20 dark:bg-zinc-900"
         >
           <div className={`${container} flex flex-col gap-6`}>
             <Suspense fallback={<p className="h-40" aria-hidden />}>
