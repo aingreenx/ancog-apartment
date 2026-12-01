@@ -121,3 +121,7 @@ docs/deploy.md            going live: hosting, production database, backups
 ```
 
 Never commit real tenant names, phone numbers or addresses.
+
+Auth settings in `supabase/config.jsonc` apply to the local stack only. In production,
+set the same ones in the Supabase dashboard: minimum password length **8** and
+**Secure password change** on (see [docs/deploy.md](docs/deploy.md), step 2).

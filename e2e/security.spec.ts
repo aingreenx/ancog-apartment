@@ -183,3 +183,9 @@ test("every page sends a Content-Security-Policy (M1)", async ({ page, request }
   expect(admin?.url()).toMatch(/\/admin$/);
   check(admin?.headers()["content-security-policy"], "/admin");
 });
+
+test("the Auth API refuses passwords shorter than 8 characters (M2)", async () => {
+  const supabase = await tenantClient();
+  const { error } = await supabase.auth.updateUser({ password: "abc123" });
+  expect(error?.code).toBe("weak_password");
+});
