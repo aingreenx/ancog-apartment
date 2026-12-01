@@ -63,7 +63,7 @@ async function Directory() {
     items.length === 0 ? (
       <p className="text-sm text-zinc-500">{empty}</p>
     ) : (
-      <ul className="divide-y divide-zinc-100 overflow-hidden rounded-card border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+      <ul className="divide-y divide-zinc-100 overflow-hidden rounded-card border border-zinc-200/70 bg-white shadow-card dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
         {items.map((t) => (
           <Row key={t.tenancyId} t={t} />
         ))}

@@ -36,7 +36,7 @@ export function ChangePasswordForm() {
           {state.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className={buttonClass}>
+      <button type="submit" disabled={pending} className={`${buttonClass} w-full`}>
         {pending ? "Saving…" : "Save new password"}
       </button>
     </form>

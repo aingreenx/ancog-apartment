@@ -1,16 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Inter, Montserrat } from "next/font/google";
+import { Geist_Mono, Nunito } from "next/font/google";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import "./globals.css";
 
-// Design (#30): Inter for text, Montserrat for headings. Usernames and numbers that
-// must be read exactly use Geist Mono.
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin"],
-  weight: ["600", "700"],
-});
+// Design: Nunito, a rounded sans, for a warm and friendly feel. Usernames and other
+// strings that must be read exactly use Geist Mono.
+const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -29,10 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${montserrat.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${nunito.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {children}
         <ServiceWorkerRegistration />

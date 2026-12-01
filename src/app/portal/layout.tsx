@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { Suspense } from "react";
 import { BottomNav, TopNav } from "@/components/app-nav";
 import { PORTAL_NAV } from "@/components/nav-items";
@@ -10,15 +11,14 @@ import { UserMenu } from "@/components/user-menu";
 export default function PortalLayout({ children }: LayoutProps<"/portal">) {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
-        <div className="mx-auto flex h-14 max-w-3xl items-center gap-4 px-4">
+      <header className="sticky top-0 z-10 border-b border-zinc-200/70 bg-zinc-50/85 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
+        <div className="mx-auto flex h-16 max-w-3xl items-center gap-4 px-4">
           <Link
             href="/portal"
-            className="flex min-h-tap items-center gap-2 font-display font-semibold tracking-tight text-brand dark:text-emerald-300"
+            aria-label="Ancog Apartment, home"
+            className="flex min-h-tap items-center"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- tiny static icon */}
-            <img src="/icons/icon-192.png" alt="" width={28} height={28} className="rounded-md" />
-            Ancog Apartment
+            <Logo />
           </Link>
           <nav aria-label="Main" className="hidden flex-1 md:block">
             <Suspense fallback={null}>

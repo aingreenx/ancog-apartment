@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
+export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost" | "gcash";
 export type ButtonSize = "md" | "sm";
 
 const base =
@@ -11,6 +11,8 @@ const variants: Record<ButtonVariant, string> = {
     "bg-brand text-white hover:bg-brand-hover dark:bg-emerald-400 dark:text-zinc-950 dark:hover:bg-emerald-300",
   secondary:
     "border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800",
+  // GCash's own blue, so tenants recognise where the money goes.
+  gcash: "bg-blue-700 text-white shadow-card hover:bg-blue-800",
   danger: "bg-red-700 text-white hover:bg-red-800 dark:bg-red-400 dark:text-zinc-950",
   ghost:
     "text-zinc-700 underline-offset-4 hover:bg-zinc-100 hover:underline dark:text-zinc-300 dark:hover:bg-zinc-800",
@@ -18,8 +20,8 @@ const variants: Record<ButtonVariant, string> = {
 
 const sizes: Record<ButtonSize, string> = {
   // 44 px tall: comfortable for thumbs.
-  md: "min-h-tap px-4 py-2 text-base",
-  sm: "min-h-9 px-3 py-1.5 text-sm",
+  md: "min-h-tap px-5 py-2 text-base font-bold",
+  sm: "min-h-10 px-3.5 py-1.5 text-sm font-semibold",
 };
 
 /** Class names for a button, or for a link that looks like one. */

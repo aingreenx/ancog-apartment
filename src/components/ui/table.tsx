@@ -14,7 +14,7 @@ export function Table({
 }) {
   return (
     <div
-      className="overflow-x-auto rounded-card border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+      className="overflow-x-auto rounded-card border border-zinc-200/70 bg-white shadow-card dark:border-zinc-800 dark:bg-zinc-900"
       // Focusable so keyboard users can scroll it sideways.
       tabIndex={0}
       role="region"

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/dal";
 import { getMyBills, getMyStay } from "@/lib/portal/data";
 import { BillCard } from "../_components/bill-card";
+import { buttonStyles } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "My bills" };
 
@@ -21,7 +22,7 @@ async function Bills() {
           action={
             <Link
               href={`/portal/pay?charge=${b.id}`}
-              className="rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white"
+              className={buttonStyles({ variant: "gcash", size: "sm" })}
             >
               Pay with GCash
             </Link>

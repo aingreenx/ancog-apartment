@@ -7,6 +7,7 @@ import { ROOM_STATUS_LABEL, type RoomStatus } from "@/lib/admin/room-status";
 import { formatPeso } from "@/lib/money";
 import { inputStyles } from "@/components/ui/input";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
+import { buttonStyles } from "@/components/ui/button";
 
 const FILTERS: ("all" | RoomStatus)[] = ["all", "paid", "partial", "overdue", "vacant"];
 
@@ -78,82 +79,81 @@ export function RoomGrid({ rooms }: { rooms: RoomCard[] }) {
       {shown.length === 0 ? (
         <p className="py-8 text-center text-sm text-zinc-500">No rooms match.</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-start lg:grid-cols-3">
           {shown.map((room) => (
             <li
               key={room.number}
-              className="flex flex-col gap-2 rounded-card border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
+              className={`flex flex-col gap-3 rounded-card p-4 ${
+                room.stay
+                  ? "border border-zinc-200/70 bg-white shadow-card dark:border-zinc-800 dark:bg-zinc-900"
+                  : "border border-dashed border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950"
+              }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-xs font-medium tracking-wide text-zinc-500 uppercase">
-                    Room {room.number}
-                  </p>
-                  <p className="font-medium">
-                    {room.stay ? (
-                      <Link
-                        href={`/admin/tenants/${room.stay.tenancyId}`}
-                        className="hover:underline hover:underline-offset-4"
-                      >
-                        {room.stay.tenantName}
-                      </Link>
-                    ) : (
-                      "Vacant"
-                    )}
-                  </p>
+                <div className="min-w-0">
+                  <h3 className="text-lg leading-tight">Room {room.number}</h3>
+                  {room.stay ? (
+                    <Link
+                      href={`/admin/tenants/${room.stay.tenancyId}`}
+                      className="-my-1 inline-block py-1 font-semibold text-zinc-700 underline-offset-4 hover:underline dark:text-zinc-300"
+                    >
+                      {room.stay.tenantName}
+                    </Link>
+                  ) : (
+                    <p className="text-zinc-600 dark:text-zinc-400">
+                      Vacant · {formatPeso(room.baseRent)}/month
+                    </p>
+                  )}
                 </div>
                 <Badge tone={TONE[room.status]}>{ROOM_STATUS_LABEL[room.status]}</Badge>
               </div>
 
-              {room.stay ? (
-                <dl className="grid grid-cols-2 gap-x-2 text-sm">
-                  <dt className="text-zinc-500">Rent</dt>
-                  <dd className="text-right tabular-nums">
-                    {formatPeso(room.stay.monthlyRent)}/mo
-                  </dd>
-                  <dt className="text-zinc-500">Owed</dt>
-                  <dd className="text-right font-medium tabular-nums">
-                    {formatPeso(Math.max(room.stay.balance, 0))}
-                  </dd>
-                  {room.stay.balance < 0 && (
-                    <>
-                      <dt className="text-zinc-500">Credit</dt>
-                      <dd className="text-right tabular-nums">{formatPeso(-room.stay.balance)}</dd>
-                    </>
-                  )}
-                  {room.stay.maxDaysOverdue > 0 && (
-                    <>
-                      <dt className="text-zinc-500">Overdue</dt>
-                      <dd className="text-right text-red-700 tabular-nums dark:text-red-400">
-                        {room.stay.maxDaysOverdue} day{room.stay.maxDaysOverdue === 1 ? "" : "s"}
-                      </dd>
-                    </>
-                  )}
-                </dl>
-              ) : (
-                <p className="text-sm text-zinc-500">{formatPeso(room.baseRent)}/mo</p>
+              {room.stay && (
+                <div className="flex items-end justify-between gap-3">
+                  <div>
+                    <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                      {room.stay.balance < 0 ? "Credit" : "Owes"}
+                    </p>
+                    <p
+                      className={`text-2xl font-extrabold tabular-nums ${
+                        room.stay.maxDaysOverdue > 0 ? "text-red-700 dark:text-red-400" : ""
+                      }`}
+                    >
+                      {formatPeso(Math.abs(room.stay.balance))}
+                    </p>
+                  </div>
+                  <p className="text-right text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
+                    {formatPeso(room.stay.monthlyRent)}/month
+                    {room.stay.maxDaysOverdue > 0 && (
+                      <span className="block font-semibold text-red-700 dark:text-red-400">
+                        {room.stay.maxDaysOverdue} day{room.stay.maxDaysOverdue === 1 ? "" : "s"}{" "}
+                        late
+                      </span>
+                    )}
+                  </p>
+                </div>
               )}
 
-              <div className="mt-auto pt-1 text-sm">
+              <div className="mt-auto flex flex-wrap gap-2 pt-1">
                 {room.stay ? (
-                  <span className="flex flex-wrap gap-x-4 gap-y-1">
+                  <>
                     <Link
                       href={`/admin/payments?tenancy=${room.stay.tenancyId}`}
-                      className="inline-flex min-h-9 items-center font-medium underline underline-offset-4"
+                      className={buttonStyles({ variant: "secondary", size: "sm" })}
                     >
                       Record payment
                     </Link>
                     <Link
                       href={`/admin/readings?room=${room.number}`}
-                      className="inline-flex min-h-9 items-center font-medium underline underline-offset-4"
+                      className={buttonStyles({ variant: "ghost", size: "sm" })}
                     >
                       Record reading
                     </Link>
-                  </span>
+                  </>
                 ) : (
                   <Link
                     href={`/admin/move-in?room=${room.number}`}
-                    className="inline-flex min-h-9 items-center font-medium underline underline-offset-4"
+                    className={buttonStyles({ variant: "secondary", size: "sm" })}
                   >
                     Move in a tenant
                   </Link>
