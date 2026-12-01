@@ -54,7 +54,7 @@
   },
   "overrides": {
     "@serwist/build": {
-      "glob": "14.0.4",
+      "glob": "14.0.6",
       "zod": "4.6.7"
     },
     "@serwist/turbopack": {
