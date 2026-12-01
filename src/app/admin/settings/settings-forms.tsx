@@ -9,6 +9,7 @@ import {
   saveGcash,
   saveMeterSerials,
   saveMyName,
+  savePublicContact,
   saveReceipt,
   type SettingsResult,
 } from "./actions";
@@ -343,6 +344,55 @@ export function ChangePasswordForm() {
       </div>
       <button type="submit" disabled={pending} className={`${buttonClass} self-start`}>
         {pending ? "Changing…" : "Change password"}
+      </button>
+      <Status state={state} />
+    </form>
+  );
+}
+
+export function PublicContactForm({
+  phone,
+  facebook,
+}: {
+  phone: string | null;
+  facebook: string | null;
+}) {
+  const [state, onSubmit, pending] = useSettingsForm(savePublicContact);
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label="Phone for room inquiries"
+          htmlFor="contactPhone"
+          error={fieldError(state, "contactPhone")}
+          hint="Shown with Call and Text buttons. Leave empty to hide."
+        >
+          <input
+            id="contactPhone"
+            name="contactPhone"
+            inputMode="tel"
+            defaultValue={phone ?? ""}
+            placeholder="0917 123 4567"
+            className={inputClass}
+          />
+        </Field>
+        <Field
+          label="Facebook page (optional)"
+          htmlFor="facebookUrl"
+          error={fieldError(state, "facebookUrl")}
+        >
+          <input
+            id="facebookUrl"
+            name="facebookUrl"
+            type="url"
+            defaultValue={facebook ?? ""}
+            placeholder="https://www.facebook.com/…"
+            className={inputClass}
+          />
+        </Field>
+      </div>
+      <button type="submit" disabled={pending} className={`${buttonClass} self-start`}>
+        {pending ? "Saving…" : "Save contact details"}
       </button>
       <Status state={state} />
     </form>

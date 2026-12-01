@@ -10,6 +10,7 @@ import {
   GcashForm,
   MeterSerialsForm,
   MyNameForm,
+  PublicContactForm,
   ReceiptForm,
 } from "./settings-forms";
 import { Card } from "@/components/ui/card";
@@ -75,6 +76,17 @@ async function Settings() {
         description="The serial printed on each room's electric meter, to match photos and readings."
       >
         <MeterSerialsForm rooms={rooms.data} />
+      </Card>
+
+      <Card
+        id="public"
+        title="Public page"
+        description="How people asking about a room can reach you, on the page anyone can open."
+      >
+        <PublicContactForm
+          phone={s.contact_phone ? formatMobile(s.contact_phone) : null}
+          facebook={s.facebook_url}
+        />
       </Card>
 
       <Card id="account" title="Your account" description={`Signed in as ${me.username}.`}>

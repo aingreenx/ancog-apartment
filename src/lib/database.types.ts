@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "app_settings": {
                   Row: {
-                    "apartment_address": string | null,"gcash_name": string | null,"gcash_number": string | null,"gcash_qr_path": string | null,"id": boolean,"receipt_signature_path": string | null,"updated_at": string
+                    "apartment_address": string | null,"contact_phone": string | null,"facebook_url": string | null,"gcash_name": string | null,"gcash_number": string | null,"gcash_qr_path": string | null,"id": boolean,"receipt_signature_path": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "apartment_address"?: string | null,"gcash_name"?: string | null,"gcash_number"?: string | null,"gcash_qr_path"?: string | null,"id"?: boolean,"receipt_signature_path"?: string | null,"updated_at"?: string
+                    "apartment_address"?: string | null,"contact_phone"?: string | null,"facebook_url"?: string | null,"gcash_name"?: string | null,"gcash_number"?: string | null,"gcash_qr_path"?: string | null,"id"?: boolean,"receipt_signature_path"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "apartment_address"?: string | null,"gcash_name"?: string | null,"gcash_number"?: string | null,"gcash_qr_path"?: string | null,"id"?: boolean,"receipt_signature_path"?: string | null,"updated_at"?: string
+                    "apartment_address"?: string | null,"contact_phone"?: string | null,"facebook_url"?: string | null,"gcash_name"?: string | null,"gcash_number"?: string | null,"gcash_qr_path"?: string | null,"id"?: boolean,"receipt_signature_path"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -551,6 +551,16 @@ isOneToOne: false
                            },
 "notify_overdue_summary":
 { Args: { "p_today"?: string }; Returns: number
+                           },
+"public_contact":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "address": string,"facebook_url": string,"phone": string
+            }[]
+                           },
+"public_rooms":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "rent_centavos": number,"room_number": number,"vacant": boolean
+            }[]
                            },
 "rate_for_date":
 { Args: { "p_date": string }; Returns: {
