@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { connection } from "next/server";
 import type { Database } from "@/lib/database.types";
 import { DEFAULT_ADDRESS } from "@/lib/receipts/receipt-data";
-import { formatMobile, mapEmbedUrl } from "@/lib/settings/format";
+import { formatMobile, mapEmbedUrl, messengerUrl } from "@/lib/settings/format";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 
 export interface PublicRoom {
@@ -17,6 +17,8 @@ export interface PublicContact {
   phone: string | null;
   phoneDisplay: string | null;
   facebook: string | null;
+  /** Messenger chat with the page, made from the Facebook link. */
+  messenger: string | null;
   /** Exact map link from Settings, or a search for the address. */
   mapsUrl: string;
   /** Map shown on the page: the saved pin, or a search for the address. */
@@ -48,6 +50,7 @@ export async function getPublicContact(): Promise<PublicContact> {
     phone: row?.phone ?? null,
     phoneDisplay: row?.phone ? formatMobile(row.phone) : null,
     facebook: row?.facebook_url ?? null,
+    messenger: row?.facebook_url ? messengerUrl(row.facebook_url) : null,
     mapsUrl:
       row?.maps_url ||
       `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(row?.address || DEFAULT_ADDRESS)}`,

@@ -77,3 +77,25 @@ export function mapEmbedUrl(place: { lat: number; lng: number } | string): strin
   const q = typeof place === "string" ? encodeURIComponent(place) : `${place.lat},${place.lng}`;
   return `https://maps.google.com/maps?q=${q}&z=17&output=embed`;
 }
+
+/**
+ * Messenger chat link for a Facebook page link:
+ * facebook.com/profile.php?id=123 → m.me/123, facebook.com/ancogapt → m.me/ancogapt.
+ */
+export function messengerUrl(facebookUrl: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(facebookUrl);
+  } catch {
+    return null;
+  }
+  if (!/^(www\.|m\.)?(facebook|fb)\.com$/.test(url.hostname)) return null;
+  const parts = url.pathname.split("/").filter(Boolean);
+  const id =
+    parts[0] === "profile.php"
+      ? url.searchParams.get("id")
+      : parts[0] === "pages"
+        ? parts.at(-1)
+        : parts[0];
+  return id && /^[A-Za-z0-9.]+$/.test(id) ? `https://m.me/${id}` : null;
+}

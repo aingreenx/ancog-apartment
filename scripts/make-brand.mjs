@@ -135,9 +135,16 @@ await (
 )
   .webp({ quality: 78, alphaQuality: 80, effort: 6 })
   .toFile("src/assets/brand/apartment-row.webp");
-await (
+// Cropped to the ink (plus a few pixels), so the image's bottom edge is the drawing's
+// lowest mark: the footer can place it exactly on the green band.
+const lineArtFull = await (
   await paperToAlpha("src/assets/brand/receipt-art.png", { width: 1000, ink: [34, 38, 31] })
 )
+  .png()
+  .toBuffer();
+await sharp(lineArtFull)
+  .trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 10 })
+  .extend({ top: 4, bottom: 4, left: 4, right: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } })
   .png({ compressionLevel: 9 })
   .toFile("src/assets/brand/lineart.png");
 

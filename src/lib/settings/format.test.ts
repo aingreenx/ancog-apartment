@@ -7,6 +7,7 @@ import {
   normalizeSerial,
   optionalText,
   mapEmbedUrl,
+  messengerUrl,
   parseMapCoords,
 } from "./format";
 
@@ -92,5 +93,19 @@ describe("mapEmbedUrl", () => {
     expect(mapEmbedUrl("Prk. 6, Salvacion")).toBe(
       "https://maps.google.com/maps?q=Prk.%206%2C%20Salvacion&z=17&output=embed",
     );
+  });
+});
+
+describe("messengerUrl", () => {
+  it.each([
+    ["https://www.facebook.com/profile.php?id=100063710081710", "https://m.me/100063710081710"],
+    ["https://www.facebook.com/ancog.apartment", "https://m.me/ancog.apartment"],
+    ["https://m.facebook.com/pages/Ancog-Apartment/12345", "https://m.me/12345"],
+  ])("%s → %s", (input, expected) => expect(messengerUrl(input)).toBe(expected));
+
+  it("rejects anything else", () => {
+    expect(messengerUrl("https://evil.example/ancog")).toBeNull();
+    expect(messengerUrl("https://www.facebook.com/profile.php")).toBeNull();
+    expect(messengerUrl("not a link")).toBeNull();
   });
 });
