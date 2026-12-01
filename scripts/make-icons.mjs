@@ -30,8 +30,7 @@ const svg = ({ rx, scale, bg = GREEN, mono }) =>
   </svg>`);
 
 mkdirSync("public/icons", { recursive: true });
-const out = (buf, size, file) =>
-  sharp(buf, { density: 600 }).resize(size, size).png().toFile(file);
+const out = (buf, size, file) => sharp(buf, { density: 600 }).resize(size, size).png().toFile(file);
 
 await Promise.all([
   // "any": the logo tile as is.
